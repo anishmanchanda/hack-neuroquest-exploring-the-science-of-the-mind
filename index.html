@@ -10,6 +10,7 @@
 <header>
 <h1>Half a Degree</h1>
 <p>A damaged nerve fibre can carry a signal at one temperature and lose it half a degree higher. Warm this one and see.</p>
+<p class="why">Many people with multiple sclerosis (MS) see or move worse when they get warm, and recover when they cool <a href="#s12">[12]</a>. This page shows one likely reason, one nerve fibre at a time, and measures what each repair would be worth in degrees.</p>
 <small>A simulation of one peripheral nerve fibre. Not medical advice, and not a prediction for any person.</small>
 </header>
 <figure>
@@ -33,7 +34,7 @@
 <div id="scale" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="references">
 <span>37.0 °C</span>normal body temperature
-<span>37.8 °C</span>+0.8 °C, the warming used in a 2008 study of people with MS
+<span>37.8 °C</span>+0.8 °C, the warming used in a study of people with MS <a href="#s6">[6]</a>
 <span id="block"></span>this fibre’s block temperature
 </div>
 </div>
@@ -55,16 +56,47 @@
 <section>
 <h2>What would each repair buy?</h2>
 <p>Each gain compares one change with the damage settings above. Try one at a time. The damage sliders keep their original values.</p>
-<p id="progress"></p>
+<p id="progress" role="status"></p>
 <table><thead><tr><th>Repair</th><th>Gain in block temperature</th><th>Preview</th></tr></thead><tbody></tbody></table>
-<small>“At least” means the damage no longer stops the signal: the healthy part of the fibre gives out first. “Unknown” means this damage has no block temperature to improve on.</small>
+<small>“At least” means the damage no longer stops the signal: the healthy part of the fibre gives out first.</small>
 </section>
 <section>
 <h2>How sure is this?</h2>
 <div id="study"></div>
 </section>
-<section><h2>How it works</h2><!-- TEXT --></section>
-<section><h2>What this can't tell you</h2><!-- TEXT --></section>
-<section><h2>Sources</h2><!-- TEXT --></section>
+<section><h2>How it works</h2>
+<p>A nerve signal jumps from node to node. At each node, sodium channels open and pour in charge. That charge has to travel through the fibre and set off the next node before the channels shut again.</p>
+<p>Myelin is the insulation in between. Where it is thin or missing, more charge is needed to reach the next node. Warmth makes the channels open and shut faster, so each node delivers a shorter pulse. A healthy fibre has plenty to spare. A damaged one may not, and the signal stops at the damage <a href="#s3">[3]</a><a href="#s4">[4]</a>. Cooling brings it back, because nothing new has been broken.</p>
+<p>The page solves a published model of a mammalian motor nerve fibre <a href="#s1">[1]</a>: 21 nodes, with the voltage inside the fibre and under the myelin tracked separately. One stretch, between nodes 10 and 11, is damaged. We added the Kv1 potassium channels that sit under the myelin beside each node, using rates measured in rat cortex <a href="#s2">[2]</a>. When the edge of the myelin pulls back, those channels are uncovered, as seen in a mouse model of MS <a href="#s7">[7]</a>.</p>
+<p>To find the block temperature, the page warms the fibre in 2 °C steps until the signal is lost, then keeps halving that last step. A repair’s value is how far it moves that point.</p>
+<p>Heat block in simulated damaged fibres is not a new finding <a href="#s3">[3]</a><a href="#s4">[4]</a><a href="#s5">[5]</a>. What we add is one shared unit for different repairs, degrees of heat margin, and a test of which comparisons survive when the true parameters are unknown.</p>
+</section>
+<section><h2>What this can't tell you</h2>
+<ul>
+<li><strong>Anything about a person.</strong> Real symptoms come from thousands of different fibres, plus sweating, blood flow and effort. This is one fibre with one damaged stretch.</li>
+<li><strong>The exact temperature in MS.</strong> MS affects the brain, spinal cord and optic nerves. This model is of a nerve in a limb, 10 µm wide. Most optic nerve fibres are far thinner <a href="#s10">[10]</a>.</li>
+<li><strong>Whether a treatment works.</strong> “Block Kv1” closes every one of those channels, which no safe dose does. A drug that blocks potassium channels, fampridine, helped some people with MS walk faster in a trial <a href="#s9">[9]</a>. This model says nothing about who, or how much. Drugs of this type also act elsewhere in the nervous system.</li>
+<li><strong>How many Kv1 channels there are.</strong> We found no count for this fibre, so the page uses one borrowed value and the study above varies it 100-fold.</li>
+<li><strong>What pulling back the myelin does by itself.</strong> In this model it both uncovers channels and breaks the tight seal beside the node. The two are not separated.</li>
+<li><strong>What the body changes over time.</strong> Damaged fibres in MS can grow new sodium channels along the bare stretch <a href="#s8">[8]</a>. Here the bare stretch has none.</li>
+</ul>
+<p>The drawing is not to scale. Block temperatures move by up to about 0.3 °C if the simulation is run on a finer grid.</p>
+</section>
+<section><h2>Sources</h2>
+<ol class="sources">
+<li id="s1">McIntyre CC, Richardson AG, Grill WM (2002). Modeling the excitability of mammalian nerve fibers: influence of afterpotentials on the recovery cycle. J Neurophysiol 87:995-1006. Parameters read from ModelDB entry 3810. <a href="https://doi.org/10.1152/jn.00353.2001">doi:10.1152/jn.00353.2001</a></li>
+<li id="s2">Hallermann S, de Kock CPJ, Stuart GJ, Kole MHP (2012). State and location dependence of action potential metabolic cost in cortical pyramidal neurons. Nat Neurosci 15:1007-14. Kv1 rates, with the voltage shifts used by Cohen CCH et al. (2020), Cell 180:311-322 (ModelDB entry 260967). <a href="https://doi.org/10.1038/nn.3132">doi:10.1038/nn.3132</a></li>
+<li id="s3">Schauf CL, Davis FA (1974). Impulse conduction in multiple sclerosis: a theoretical basis for modification by temperature and pharmacological agents. J Neurol Neurosurg Psychiatry 37:152-61. <a href="https://doi.org/10.1136/jnnp.37.2.152">doi:10.1136/jnnp.37.2.152</a></li>
+<li id="s4">Koles ZJ, Rasminsky M (1972). A computer simulation of conduction in demyelinated nerve fibres. J Physiol 227:351-64. <a href="https://doi.org/10.1113/jphysiol.1972.sp010036">doi:10.1113/jphysiol.1972.sp010036</a></li>
+<li id="s5">Stephanova DI (1989). Model investigations of the temperature dependence of demyelinated and reorganized axonal membrane. Biol Cybern 60:439-43. <a href="https://doi.org/10.1007/BF00204699">doi:10.1007/BF00204699</a></li>
+<li id="s6">Davis SL et al. (2008). Modeling Uhthoff’s phenomenon in MS patients with internuclear ophthalmoparesis. Neurology 70:1098-106. Eight people with MS and this eye-movement problem were warmed by 0.8 °C; it got worse, then recovered on cooling. <a href="https://doi.org/10.1212/01.wnl.0000291009.69226.4d">doi:10.1212/01.wnl.0000291009.69226.4d</a></li>
+<li id="s7">Fu Y et al. (2011). Paranodal myelin retraction in relapsing experimental autoimmune encephalomyelitis visualized by coherent anti-Stokes Raman scattering microscopy. J Biomed Opt 16:106006. <a href="https://doi.org/10.1117/1.3638180">doi:10.1117/1.3638180</a></li>
+<li id="s8">Craner MJ et al. (2004). Molecular changes in neurons in multiple sclerosis: altered axonal expression of Nav1.2 and Nav1.6 sodium channels and Na+/Ca2+ exchanger. PNAS 101:8168-73. <a href="https://doi.org/10.1073/pnas.0402765101">doi:10.1073/pnas.0402765101</a></li>
+<li id="s9">Goodman AD et al. (2009). Sustained-release oral fampridine in multiple sclerosis: a randomised, double-blind, controlled trial. Lancet 373:732-8. <a href="https://doi.org/10.1016/S0140-6736(09)60442-6">doi:10.1016/S0140-6736(09)60442-6</a></li>
+<li id="s10">Perge JA et al. (2009). How the optic nerve allocates space, energy capacity, and information. J Neurosci 29:7917-28. <a href="https://doi.org/10.1523/JNEUROSCI.5200-08.2009">doi:10.1523/JNEUROSCI.5200-08.2009</a></li>
+<li id="s11">Bostock H, Sears TA, Sherratt RM (1981). The effects of 4-aminopyridine and tetraethylammonium ions on normal and demyelinated mammalian nerve fibres. J Physiol 313:301-15. In rat nerve, blocking potassium channels raised the block temperature of most damaged fibres. <a href="https://doi.org/10.1113/jphysiol.1981.sp013666">doi:10.1113/jphysiol.1981.sp013666</a></li>
+<li id="s12">Frohman TC et al. (2013). Uhthoff’s phenomena in MS: clinical features and pathophysiology. Nat Rev Neurol 9:535-40. <a href="https://doi.org/10.1038/nrneurol.2013.98">doi:10.1038/nrneurol.2013.98</a></li>
+</ol>
+</section>
 </main>
 </html>

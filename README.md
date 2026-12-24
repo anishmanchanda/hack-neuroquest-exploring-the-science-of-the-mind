@@ -1,0 +1,86 @@
+# Half a Degree
+
+**A damaged nerve fibre can carry a signal at one temperature and lose it half a degree higher.** This page lets you warm one, watch the signal die, and see how many degrees each repair would buy back.
+
+Many people with multiple sclerosis see or move worse when they get warm and recover when they cool. This is called Uhthoff's phenomenon. In one study, warming eight people with MS by 0.8 °C was enough to worsen an eye-movement problem, and cooling reversed it (Davis et al. 2008). One likely reason is heat block: warm channels shut sooner, so each node of the fibre delivers a shorter pulse, and a stretch with damaged myelin may not be set off.
+
+![The page, showing a signal lost at the damage](docs/top.jpg)
+
+Demo: [[DEMO]] · Video: [[VIDEO]]
+
+## Run it
+
+You need Python 3 to serve the page, and Node 18 or newer for the tests. There is nothing to install.
+
+```bash
+PORT=8000 sh run.sh   # then open http://127.0.0.1:8000
+sh test.sh
+```
+
+## What is new here
+
+Heat block in simulated damaged fibres has been studied since the 1970s (Koles & Rasminsky 1972; Schauf & Davis 1974; Stephanova 1989). We add two things:
+
+1. **One unit for every repair.** Each repair is priced by how many degrees it moves the temperature at which the signal is lost.
+2. **A test of what we can trust.** Many of the model's numbers are uncertain. We drew 300 sets of them and checked which comparisons between repairs still held.
+
+## What we found
+
+@@FINDINGS@@
+
+All numbers are in [`results/study.json`](results/study.json). They describe a simulated fibre, not a treatment.
+
+## How it works
+
+`src/fibre.js` solves the McIntyre-Richardson-Grill (2002) model of a mammalian motor nerve fibre: 21 nodes, with the voltage inside the fibre and under the myelin tracked separately. We added Kv1 potassium channels beside each node (rates from Hallermann et al. 2012). One stretch between nodes 10 and 11 is damaged in two ways: fewer myelin layers, and myelin pulled back from the node, which uncovers membrane.
+
+To find the block temperature, it warms the fibre in 2 °C steps until the signal is lost, then narrows that step to 0.02 °C. Everything runs in a web worker in your browser.
+
+| Repair | What changes |
+|---|---|
+| Restore all layers | full myelin, ends still uncovered |
+| Double the layers | twice the layers that were left |
+| Cover the ends | no uncovered membrane, myelin still thin |
+| Block Kv1 | every Kv1 channel closed, more than any safe drug does |
+| More sodium channels | 25% more at the nodes |
+
+## Checks
+
+We set pass marks before building. `node bench/check.mjs` writes the first four to [`results/checks.json`](results/checks.json) in about a minute, and `node bench/study.mjs` runs the fifth in about 20 minutes on four cores.
+
+| Pass mark | Result |
+|---|---|
+| Signal speeds within 10% of another implementation of the same model | Pass. Worst gap 3.4% over nine fibre sizes |
+| A healthy fibre conducts from 20 to 42 °C | Pass. It conducted at every degree tested from 20 to 50 °C |
+| Block temperature falls as myelin thins | Pass |
+| Blocking Kv1 raises the block temperature | Pass. By 0.5 to 0.9 °C in three damaged fibres |
+| At least one ranking of repairs holds in 90% of parameter sets | @@FIVE@@ |
+
+**Accuracy.** The published grid put block temperatures 2 to 4 °C too high in damaged fibres, so we cut every section into six. That also makes signals 10 to 11% slower than the other implementation, which uses the published grid; the 3.4% above compares like with like. A finer grid and time step still move them by up to about 0.3 °C.
+
+**What we changed along the way.**
+- Thinning the myelin alone left the Kv1 channels hidden, so blocking them did nothing. We then added the second kind of damage, uncovered membrane.
+- The study was run in full twice. The first run used a test pulse too weak to start thick, cool fibres, and a search that missed a rare case where the signal is lost and then returns at a higher temperature. We fixed both and reran it with the same draws and the same questions.
+
+## What it can't tell you
+
+- Anything about a person, or whether a treatment works. It is one fibre with one damaged stretch.
+- The exact temperature in MS. MS affects the brain, spinal cord and optic nerves. This model is of a much thicker nerve fibre in a limb.
+- How many Kv1 channels real fibres have. We found no count, so the study varies it 100-fold.
+- What happens over time. Damaged fibres can grow new sodium channels along bare membrane. Ours do not.
+
+The ranges in the study are our own choices, made before it was run. Different ranges would give different percentages.
+
+## Sources
+
+The full list, with links, is at the bottom of the page.
+
+- McIntyre, Richardson & Grill (2002). J Neurophysiol 87:995. doi:10.1152/jn.00353.2001. Parameters from ModelDB 3810.
+- Hallermann, de Kock, Stuart & Kole (2012). Nat Neurosci 15:1007. doi:10.1038/nn.3132. Voltage shifts from Cohen et al. (2020), ModelDB 260967.
+- Koles & Rasminsky (1972). J Physiol 227:351. doi:10.1113/jphysiol.1972.sp010036
+- Schauf & Davis (1974). J Neurol Neurosurg Psychiatry 37:152. doi:10.1136/jnnp.37.2.152
+- Stephanova (1989). Biol Cybern 60:439. doi:10.1007/BF00204699
+- Davis et al. (2008). Neurology 70:1098. doi:10.1212/01.wnl.0000291009.69226.4d
+- Speed check: [ROsorioL/tsins-model](https://github.com/ROsorioL/tsins-model), `mrg_validation.csv`.
+
+Claude and OpenAI Codex wrote the code. See [DISCLOSURES.md](DISCLOSURES.md). MIT licence.

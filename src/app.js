@@ -34,7 +34,7 @@ function start() {
   play.textContent = 'Pause'
   play.className = 'running'
   function tick(now) {
-    const i = Math.min(+time.max, first + Math.floor((now-from)/32))
+    const i = Math.min(+time.max, first + Math.max(0,Math.floor((now-from)/32)))
     if (i !== +time.value) show(i)
     if (i === +time.max) pause()
     else animation = requestAnimationFrame(tick)
@@ -80,7 +80,7 @@ function simulate() {
   data = null
   play.disabled = time.disabled = true
   $('#clock').textContent = '… ms'
-  $('#key').textContent = repair(base,active).bare ? 'Myelin sleeves · Exposed ends between nodes 10 and 11' : 'Myelin sleeves · No exposed ends'
+  $('#key').textContent = repair(base,active).bare ? 'Red line: voltage now. Dashed line: highest it reached. Between nodes 10 and 11 the red ends have no myelin.' : 'Red line: voltage now. Dashed line: highest it reached.'
   $('#reading').textContent = degrees(+temp.value)
   $('#percent').textContent = +(base.myelin*100).toFixed(2)+'%'
   $('#length').textContent = base.bare+' µm'

@@ -9,7 +9,7 @@ export const FIBRES = {
   14: [10.4, 4.7, 1400, 56, 140], 15: [11.5, 5, 1450, 58, 145], 16: [12.7, 5.5, 1500, 60, 150],
 };
 export const DEFAULTS = {
-  fibre: 10, nodes: 21, temp: 37, stimNode: 3, // stimNode is where the signal is started
+  fibre: 10, nodes: 21, temp: 37, stimNode: 3, pulse: 4, // where the signal is started, and with how many nA (for 0.1 ms)
   damagedAt: 10, damagedCount: 1,              // internode index (between node i and i+1)
   myelin: 1,                                   // fraction of myelin layers left in damaged internodes
   bare: 0,                                     // um of membrane uncovered at each end of a damaged internode
@@ -137,7 +137,7 @@ export function run(opts = {}, record = 0) {
       const mem = cm + g, vm = v[i] - u[i];
       let a = mem + L + R, b = -mem, d = q.open ? 1e9 : mem + l + r + q.cmy / dt + q.gmy;
       let fx = cm * vm + e, fy = -cm * vm - e + q.cmy / dt * u[i];
-      if (i === stim && t < .1) fx += 2;
+      if (i === stim && t < .1) fx += p.pulse;
       if (i) { // subtract M * inverse(previous) * M, with M = diag(L,l)
         a -= L * L * p11; b -= L * l * p12; d -= l * l * p22;
         fx += L * (p11 * px + p12 * py); fy += l * (p12 * px + p22 * py);
@@ -178,10 +178,14 @@ export function outcome(opts) {
 export function* blockSearch(lo = 20, hi = 60, tol = .02) { // yields temperatures, is sent outcomes
   const first = yield lo;
   if (first !== 'passed') return { t: lo, where: first === 'lost' ? 'below' : 'unstarted' };
-  let last = yield hi;
-  if (last === 'passed') return { t: hi, where: 'above' };
-  while (hi - lo > tol) { const m = (lo + hi) / 2, r = yield m; if (r === 'passed') lo = m; else { hi = m; last = r; } }
-  return { t: (lo + hi) / 2, where: last === 'lost' ? 'inside' : 'above' };
+  // Climb in 2 degree steps to the first loss: a few fibres lose the signal and get it back when hotter still.
+  let last, top = lo;
+  do {
+    if (top >= hi) return { t: hi, where: 'above' };
+    lo = top; top = Math.min(hi, lo + 2); last = yield top;
+  } while (last === 'passed');
+  while (top - lo > tol) { const m = (lo + top) / 2, r = yield m; if (r === 'passed') lo = m; else { top = m; last = r; } }
+  return { t: (lo + top) / 2, where: last === 'lost' ? 'inside' : 'above' };
 }
 export function blockTemp(opts, lo, hi, tol) {
   const s = blockSearch(lo, hi, tol); let q = s.next();

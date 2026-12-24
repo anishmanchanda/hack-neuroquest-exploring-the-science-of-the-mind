@@ -9,7 +9,7 @@
   {
    "fibre": 7.3,
    "ours": 32.43,
-   "fine": 29.27,
+   "fine": 29.63,
    "other": 33
   },
   {
@@ -20,38 +20,38 @@
   },
   {
    "fibre": 10,
-   "ours": 51.11,
-   "fine": 44.88,
+   "ours": 49.73,
+   "fine": 45.43,
    "other": 50.5
   },
   {
    "fibre": 11.5,
    "ours": 57.14,
-   "fine": 51.95,
+   "fine": 52.63,
    "other": 58.5
   },
   {
    "fibre": 12.8,
    "ours": 63.53,
-   "fine": 57.6,
+   "fine": 58.38,
    "other": 64.9
   },
   {
    "fibre": 14,
-   "ours": 72.26,
+   "ours": 70,
    "fine": 64,
    "other": 71.3
   },
   {
    "fibre": 15,
    "ours": 77.33,
-   "fine": 0,
+   "fine": 69.25,
    "other": 78
   },
   {
    "fibre": 16,
    "ours": 82.76,
-   "fine": 0,
+   "fine": 76.19,
    "other": 84.3
   }
  ],
@@ -93,35 +93,35 @@
   {
    "myelin": 0.03,
    "bare": 0,
-   "published": 48.5,
-   "used": 45.8,
-   "split12": 45.57,
-   "dt/4": 46.21,
-   "split12,dt/4": 45.97
+   "published": 48.53,
+   "used": 45.82,
+   "split12": 45.58,
+   "dt/4": 46.22,
+   "split12,dt/4": 45.98
   },
   {
    "myelin": 0.02,
    "bare": 0,
-   "published": 43.91,
-   "used": 40.75,
+   "published": 43.93,
+   "used": 40.76,
    "split12": 40.54,
-   "dt/4": 41.06,
-   "split12,dt/4": 40.83
+   "dt/4": 41.07,
+   "split12,dt/4": 40.84
   },
   {
    "myelin": 0.015,
    "bare": 0,
-   "published": 39.59,
-   "used": 36.07,
+   "published": 39.6,
+   "used": 36.08,
    "split12": 35.88,
-   "dt/4": 36.3,
-   "split12,dt/4": 36.09
+   "dt/4": 36.31,
+   "split12,dt/4": 36.1
   },
   {
    "myelin": 0.02,
    "bare": 10,
    "published": 39.89,
-   "used": 35.3,
+   "used": 35.31,
    "split12": 35.07,
    "dt/4": 35.43,
    "split12,dt/4": 35.19
@@ -129,9 +129,9 @@
   {
    "myelin": 0.03,
    "bare": 20,
-   "published": 39.41,
+   "published": 39.42,
    "used": 36.04,
-   "split12": 35.77,
+   "split12": 35.78,
    "dt/4": 36.14,
    "split12,dt/4": 35.87
   },
@@ -140,9 +140,9 @@
    "bare": 40,
    "published": 37.56,
    "used": 35.33,
-   "split12": 35.03,
+   "split12": 35.04,
    "dt/4": 35.37,
-   "split12,dt/4": 35.08
+   "split12,dt/4": 35.07
   }
  ],
  "kv1": [
@@ -156,13 +156,13 @@
    "myelin": 0.03,
    "bare": 20,
    "with": 36.04,
-   "without": 36.83
+   "without": 36.84
   },
   {
    "myelin": 0.1,
    "bare": 40,
-   "with": 35.32,
-   "without": 36.28
+   "with": 35.34,
+   "without": 36.27
   }
  ]
 }

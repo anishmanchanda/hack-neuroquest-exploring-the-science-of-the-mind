@@ -62,3 +62,9 @@ td:last-child,th:last-child { text-align:right }
  .references { font-size:13px }
 }
 #key { display:block; text-align:center; margin:4px 0 12px; font-size:13px }
+
+a { color: #15605c }
+.why { font: 1rem/1.55 system-ui, sans-serif; max-width: 44rem }
+section > p, section > ul, .sources { max-width: 46rem }
+section > ul li, .sources li { margin: .55rem 0 }
+.sources { font-size: .92rem; overflow-wrap: anywhere }

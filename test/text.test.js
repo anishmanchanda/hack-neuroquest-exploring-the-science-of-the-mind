@@ -17,6 +17,9 @@ test('signal and search limits', () => {
   assert.equal(gain(inside,above),'at least +22.6 °C')
   assert.equal(gain(inside,{...inside,t:37.9}),'+0.5 °C')
   assert.equal(gain(inside,unstarted),'Unknown')
+  assert.equal(gain(above,above),'Not needed')
+  assert.equal(gain(below,below),'Still blocked')
+  assert.equal(gain(below,inside),'Loses it above 37.4 °C')
 })
 
 test('study fixture and inclusive boundaries', async () => {

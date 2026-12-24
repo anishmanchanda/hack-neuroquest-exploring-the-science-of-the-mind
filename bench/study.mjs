@@ -1,4 +1,4 @@
-// The uncertainty study described in the README. Writes results/study.json. About 10 minutes on 4 cores.
+// The uncertainty study described in the README. Writes results/study.json. About 20 minutes on 4 cores.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';
 import { blockTemp, outcome } from '../src/fibre.js';
@@ -40,7 +40,8 @@ if (isMainThread) {
       const a = good.map(x => x[k].gain); return [k, { p5: q(a, .05), median: q(a, .5), p95: q(a, .95), atLeast: good.filter(x => x[k].where === 'above').length }]; }));
     return { bare, reachable: good.length, notReachable: c.length - good.length, layersLeftPercent: { p5: r3(100 * q(good.map(x => x.myelin), .05)), median: r3(100 * q(good.map(x => x.myelin), .5)), p95: r3(100 * q(good.map(x => x.myelin), .95)) }, gains,
       // Two repairs that both reach the limit of the healthy fibre are a tie, so neither beats the other.
-      odd: good.filter(x => ['base', 'layers', 'double', 'cover', 'kv1', 'sodium'].some(k => !['inside', 'above'].includes(x[k].where))).length,
+      // Odd: no usable answer, or a starting block temperature that is not the 37.5 it was solved for.
+      odd: good.filter(x => Math.abs(x.base.gain) > .1 || ['base', 'layers', 'double', 'cover', 'kv1', 'sodium'].some(k => !['inside', 'above'].includes(x[k].where))).length,
       ties_C: good.filter(x => x.layers.where === 'above' && x.cover.where === 'above').length,
       claims: { A_doubleBeatsKv1: share(x => beats(x.double, x.kv1)), B_coverBeatsKv1: share(x => beats(x.cover, x.kv1)), C_layersBeatCover: share(x => beats(x.layers, x.cover)), D_kv1AtLeast1: share(x => x.kv1.gain >= 1) } };
   });

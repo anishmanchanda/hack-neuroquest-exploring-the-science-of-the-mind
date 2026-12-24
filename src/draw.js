@@ -57,6 +57,15 @@ export function draw(canvas, data, frame, opts) {
     }
   }
   label('Node',16,202)
+  // Highest voltage reached at each point, so the place where the signal dies shows in a still picture too.
+  if (!data.top) data.top = frames[0].v.map((_, i) => Math.max(...frames.map(f => f.v[i])))
+  c.beginPath()
+  for (let i=nodeAt[7];i<=nodeAt[14];i++) c.lineTo(pos(i),y(data.top[i]))
+  c.strokeStyle = '#7d9a94'
+  c.lineWidth = 1.5
+  c.setLineDash([4,4])
+  c.stroke()
+  c.setLineDash([])
   const {v} = frames[frame]
   c.beginPath()
   for (let i=nodeAt[7];i<=nodeAt[14];i++) c.lineTo(pos(i),y(v[i]))

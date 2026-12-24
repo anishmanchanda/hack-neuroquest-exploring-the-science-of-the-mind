@@ -43,6 +43,8 @@ export function sentence(t, state, b) {
 
 export function gain(base, next) {
   if (!base || !next) return 'Calculating…'
+  if (base.where === 'above') return 'Not needed'
+  if (base.where === 'below') return { inside: 'Loses it above ' + degrees(next.t), above: 'No longer blocked', below: 'Still blocked' }[next.where] ?? 'Unknown'
   if (base.where !== 'inside' || next.where === 'unstarted') return 'Unknown'
   const lower = next.where === 'above'
   const delta = next.t - base.t
