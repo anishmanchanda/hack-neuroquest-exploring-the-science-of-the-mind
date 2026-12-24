@@ -26,7 +26,24 @@ Heat block in simulated damaged fibres has been studied since the 1970s (Koles &
 
 ## What we found
 
-@@FINDINGS@@
+The best repair depends on how far the myelin has pulled back. Shares are of the parameter sets that could be matched to a block at 37.5 °C.
+
+| Uncovered at each end | 5 µm | 15 µm | 30 µm |
+|---|---|---|---|
+| Restoring all layers beats covering the ends | 95% | 26% | 1% |
+| Covering the ends beats blocking Kv1 | 99% | 99% | 99% |
+| Doubling the layers beats blocking Kv1 | 99% | 96% | 76% |
+| Blocking Kv1 buys at least 1 °C | 6% | 28% | 29% |
+| Median gain: restore layers | 15.2 °C | 7.3 °C | 3.1 °C |
+| Median gain: cover the ends | 5.6 °C | 11.2 °C | 18.4 °C |
+| Median gain: block Kv1 | 0.2 °C | 0.4 °C | 0.5 °C |
+| Sets that could be matched, of 300 | 300 | 290 | 201 |
+
+- **Barely pulled back:** rebuilding the layers wins.
+- **Pulled back a lot:** covering the ends wins, and rebuilding the layers does much less.
+- **Blocking Kv1** usually buys less than 1 °C, even with every channel closed. That is small next to the other repairs, but not nothing: warming by 0.8 °C was enough to worsen symptoms in the study above.
+
+Two of the 300 sets at 5 µm started above the 37.5 °C they were solved for (by 0.5 and 2.7 °C), because the signal is lost and then returns as they warm. They are included. Leaving them out moves the shares above by less than one point.
 
 All numbers are in [`results/study.json`](results/study.json). They describe a simulated fibre, not a treatment.
 
@@ -46,7 +63,7 @@ To find the block temperature, it warms the fibre in 2 °C steps until the signa
 
 ## Checks
 
-We set pass marks before building. `node bench/check.mjs` writes the first four to [`results/checks.json`](results/checks.json) in about a minute, and `node bench/study.mjs` runs the fifth in about 20 minutes on four cores.
+We set pass marks before building. `node bench/check.mjs` writes the first four to [`results/checks.json`](results/checks.json) in about a minute, and `node bench/study.mjs` runs the fifth in about 15 minutes on four cores.
 
 | Pass mark | Result |
 |---|---|
@@ -54,7 +71,7 @@ We set pass marks before building. `node bench/check.mjs` writes the first four 
 | A healthy fibre conducts from 20 to 42 °C | Pass. It conducted at every degree tested from 20 to 50 °C |
 | Block temperature falls as myelin thins | Pass |
 | Blocking Kv1 raises the block temperature | Pass. By 0.5 to 0.9 °C in three damaged fibres |
-| At least one ranking of repairs holds in 90% of parameter sets | @@FIVE@@ |
+| At least one ranking of repairs holds in 90% of parameter sets | Pass. Covering the ends beats blocking Kv1 in at least 98.7% at every damage level |
 
 **Accuracy.** The published grid put block temperatures 2 to 4 °C too high in damaged fibres, so we cut every section into six. That also makes signals 10 to 11% slower than the other implementation, which uses the published grid; the 3.4% above compares like with like. A finer grid and time step still move them by up to about 0.3 °C.
 

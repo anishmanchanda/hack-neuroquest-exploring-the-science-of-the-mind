@@ -68,3 +68,5 @@ a { color: #15605c }
 section > p, section > ul, .sources { max-width: 46rem }
 section > ul li, .sources li { margin: .55rem 0 }
 .sources { font-size: .92rem; overflow-wrap: anywhere }
+#study > label { font-weight: 600 }
+#study select { margin: .4rem 0 }

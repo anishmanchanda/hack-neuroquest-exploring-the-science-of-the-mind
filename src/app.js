@@ -143,7 +143,7 @@ function study({summary,draws,target}) {
   select.onchange = () => {
     chart.replaceChildren()
     const {reachable,gains,claims:shares} = summary[select.selectedIndex]
-    add(chart,'p',reachable+' of '+draws+' parameter sets could match a block at '+degrees(target)+'. Bars show the 5th to 95th percentile of gains. The dot marks the median.')
+    add(chart,'p','In '+reachable+' of '+draws+' sets, thinning the myelin could stop the signal at exactly '+degrees(target)+'. Bars cover the middle 90% of gains and the dot marks the median.')
     const low = Math.min(0,...keys.map(k=>gains[k].p5??0))
     const high = Math.max(.1,...keys.map(k=>gains[k].p95??0))
     const pct = n => 100*n/(high-low)+'%'
@@ -159,7 +159,7 @@ function study({summary,draws,target}) {
       add(track,'em').style.left = pct(median-low)
       const label = add(row,'span',p5.toFixed(1)+' to '+degrees(p95))
       add(label,'small',' · median '+degrees(median))
-      if (atLeast) add(label,'div','at least this much in '+atLeast+' of '+reachable)
+      if (atLeast) add(label,'small',' · reached the limit of the healthy fibre in '+atLeast+' of '+reachable)
     }
     add(chart,'p','Share of matching sets where each statement held')
     for (const [key,name] of Object.entries(claims)) {

@@ -1,4 +1,4 @@
-// The uncertainty study described in the README. Writes results/study.json. About 20 minutes on 4 cores.
+// The uncertainty study described in the README. Writes results/study.json. About 15 minutes on 4 cores.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';
 import { blockTemp, outcome } from '../src/fibre.js';
