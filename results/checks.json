@@ -1,0 +1,165 @@
+{
+ "speeds": [
+  {
+   "fibre": 5.7,
+   "ours": 22.22,
+   "other": 23
+  },
+  {
+   "fibre": 7.3,
+   "ours": 32.43,
+   "other": 33
+  },
+  {
+   "fibre": 8.7,
+   "ours": 42.11,
+   "other": 42.8
+  },
+  {
+   "fibre": 10,
+   "ours": 51.11,
+   "other": 50.5
+  },
+  {
+   "fibre": 11.5,
+   "ours": 57.14,
+   "other": 58.5
+  },
+  {
+   "fibre": 12.8,
+   "ours": 63.53,
+   "other": 64.9
+  },
+  {
+   "fibre": 14,
+   "ours": 72.26,
+   "other": 71.3
+  },
+  {
+   "fibre": 15,
+   "ours": 77.33,
+   "other": 78
+  },
+  {
+   "fibre": 16,
+   "ours": 82.76,
+   "other": 84.3
+  }
+ ],
+ "worstSpeedGapPercent": 3.39,
+ "healthy": [],
+ "scan": [
+  {
+   "myelin": 0.03,
+   "bare": 0,
+   "outcomes": "pppppppppppppppppppppppppppppll"
+  },
+  {
+   "myelin": 0.02,
+   "bare": 0,
+   "outcomes": "pppppppppppppppppppppppplllllll"
+  },
+  {
+   "myelin": 0.015,
+   "bare": 0,
+   "outcomes": "pppppppppppppppppppplllllllllll"
+  },
+  {
+   "myelin": 0.02,
+   "bare": 10,
+   "outcomes": "pppppppppppppppppppplllllllllll"
+  },
+  {
+   "myelin": 0.03,
+   "bare": 20,
+   "outcomes": "pppppppppppppppppppplllllllllll"
+  },
+  {
+   "myelin": 0.1,
+   "bare": 40,
+   "outcomes": "pppppppppppppppppplllllllllllll"
+  }
+ ],
+ "accuracy": [
+  {
+   "myelin": 0.03,
+   "bare": 0,
+   "base": 48.5,
+   "dt/2": 48.75,
+   "dt/4": 48.86,
+   "split2": 47.14,
+   "split4": 46.13,
+   "split4,dt/4": 46.55
+  },
+  {
+   "myelin": 0.02,
+   "bare": 0,
+   "base": 43.91,
+   "dt/2": 44.12,
+   "dt/4": 44.22,
+   "split2": 42.23,
+   "split4": 41.09,
+   "split4,dt/4": 41.41
+  },
+  {
+   "myelin": 0.015,
+   "bare": 0,
+   "base": 39.59,
+   "dt/2": 39.77,
+   "dt/4": 39.86,
+   "split2": 37.6,
+   "split4": 36.38,
+   "split4,dt/4": 36.63
+  },
+  {
+   "myelin": 0.02,
+   "bare": 10,
+   "base": 39.89,
+   "dt/2": 40.02,
+   "dt/4": 40.09,
+   "split2": 37.35,
+   "split4": 35.68,
+   "split4,dt/4": 35.83
+  },
+  {
+   "myelin": 0.03,
+   "bare": 20,
+   "base": 39.42,
+   "dt/2": 39.49,
+   "dt/4": 39.53,
+   "split2": 37.56,
+   "split4": 36.37,
+   "split4,dt/4": 36.47
+  },
+  {
+   "myelin": 0.1,
+   "bare": 40,
+   "base": 37.56,
+   "dt/2": 37.59,
+   "dt/4": 37.6,
+   "split2": 36.28,
+   "split4": 35.58,
+   "split4,dt/4": 35.61
+  }
+ ],
+ "kv1": [
+  {
+   "myelin": 0.02,
+   "bare": 10,
+   "with": 39.89,
+   "without": 40.28
+  },
+  {
+   "myelin": 0.03,
+   "bare": 20,
+   "with": 39.42,
+   "without": 40.02
+  },
+  {
+   "myelin": 0.1,
+   "bare": 40,
+   "with": 37.56,
+   "without": 38.41
+  }
+ ]
+}

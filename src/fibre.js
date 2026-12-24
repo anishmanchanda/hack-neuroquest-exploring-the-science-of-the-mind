@@ -18,7 +18,8 @@ export const DEFAULTS = {
   naNode: 1, kNode: 1,                         // scale on nodal channels
   q10m: 2.2, q10h: 2.9, q10s: 3, q10k: 3,      // speed-up of gating per 10 degrees
   q10g: 1,                                     // increase of maximum conductance per 10 degrees
-  dt: 0.005, tstop: 0,
+  rho: 0.7,                                    // resistance of the fluid inside and under the myelin, MOhm um
+  dt: 0.005, split: 6, tstop: 0,               // time step; pieces each section is cut into (1 is the published mesh)
 };
 const lin = (x, s) => Math.abs(x / s) < 1e-6 ? s : x / (1 - Math.exp(-x / s));
 
@@ -45,6 +46,7 @@ export function build(opts) {
   const whole = [['mysa', 3, node, .002, .001], ['flut', flut, axon, .004, .0001],
     ...Array(6).fill(['stin', inter, axon, .004, .0001]), ['flut', flut, axon, .004, .0001], ['mysa', 3, node, .002, .001]];
   // Damaged internodes are cut where the myelin now starts, so the uncovered length can take any value.
+  p.bare = Math.min(p.bare, 3 + flut); // the two end sections of the internode
   const cut = list => { let b = p.bare; return list.flatMap(q => {
     const [kind, L, ...rest] = q; if (b <= 0) return [q];
     const out = b >= L ? [[kind, L, ...rest, true]] : [[kind, b, ...rest, true], [kind, L - b, ...rest]]; b -= L; return out; }); };
@@ -55,7 +57,8 @@ export function build(opts) {
     c.push({ kind: 'node', L: 1, d: node, gap: .002, gp: 0, inter: -1, node: i });
     if (i < p.nodes - 1) for (const [kind, L, d, gap, gp, bare] of isHit(i) ? hurt : whole) c.push({ kind, L, d, gap, gp, bare: !!bare, inter: i, node: -1 });
   }
-  const rho = 0.7; // MOhm um
+  const rho = p.rho;
+  if (p.split > 1) c.splice(0, c.length, ...c.flatMap(q => q.kind === 'node' ? [q] : Array.from({ length: p.split }, () => ({ ...q, L: q.L / p.split }))));
   let x = 0;
   for (const q of c) {
     const area = Math.PI * q.d * q.L * 1e-8, sheath = Math.PI * p.fibre * q.L * 1e-8; // cm2
@@ -163,10 +166,17 @@ export function speed(opts) { // m/s between two healthy nodes well away from th
   const r = run(opts), [, , delta] = FIBRES[{ ...DEFAULTS, ...opts }.fibre];
   return r.passed ? delta * 8 / 1000 / (r.arrive[16] - r.arrive[8]) : 0;
 }
-// Highest temperature at which the signal still gets through, by bisection. Assumes it conducts below and fails above.
-export function blockTemp(opts, lo = 15, hi = 60, tol = .02) {
-  if (!run({ ...opts, temp: lo }).passed) return lo;
-  if (run({ ...opts, temp: hi }).passed) return hi;
-  while (hi - lo > tol) { const m = (lo + hi) / 2; if (run({ ...opts, temp: m }).passed) lo = m; else hi = m; }
-  return (lo + hi) / 2;
+// What happened to one signal: 'passed', 'lost' at the damage, or 'unstarted' (it never reached the damage).
+export function outcome(opts) {
+  const r = run(opts), at = { ...DEFAULTS, ...opts }.damagedAt;
+  return r.passed ? 'passed' : isNaN(r.arrive[at - 2]) ? 'unstarted' : 'lost';
+}
+// Temperature above which the signal is lost at the damage, by bisection between lo and hi.
+// where: 'inside' (found), 'above' (still passes at hi), 'below' (already lost at lo), 'unstarted'.
+export function blockTemp(opts, lo = 20, hi = 50, tol = .02) {
+  const at = temp => outcome({ ...opts, temp }), first = at(lo), last = at(hi);
+  if (first !== 'passed') return { t: lo, where: first === 'lost' ? 'below' : 'unstarted' };
+  if (last !== 'lost') return { t: hi, where: last === 'passed' ? 'above' : 'unstarted' };
+  while (hi - lo > tol) { const m = (lo + hi) / 2; if (at(m) === 'passed') lo = m; else hi = m; }
+  return { t: (lo + hi) / 2, where: 'inside' };
 }
