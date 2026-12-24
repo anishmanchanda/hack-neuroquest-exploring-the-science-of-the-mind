@@ -1,0 +1,175 @@
+{
+ "draws": 300,
+ "seed": 20261225,
+ "target": 37.5,
+ "summary": [
+  {
+   "bare": 5,
+   "reachable": 294,
+   "notReachable": 6,
+   "layersLeftPercent": {
+    "p5": 0.945,
+    "median": 1.985,
+    "p95": 4.289
+   },
+   "gains": {
+    "base": {
+     "p5": -0.022,
+     "median": -0.007,
+     "p95": 0.007,
+     "atLeast": 2
+    },
+    "layers": {
+     "p5": 2.38,
+     "median": 15.139,
+     "p95": 22.5,
+     "atLeast": 53
+    },
+    "double": {
+     "p5": 1.311,
+     "median": 7.493,
+     "p95": 17.292,
+     "atLeast": 4
+    },
+    "cover": {
+     "p5": 1.985,
+     "median": 5.398,
+     "p95": 13.367,
+     "atLeast": 4
+    },
+    "kv1": {
+     "p5": 0.007,
+     "median": 0.168,
+     "p95": 2,
+     "atLeast": 4
+    },
+    "sodium": {
+     "p5": 3.289,
+     "median": 5.339,
+     "p95": 12.415,
+     "atLeast": 8
+    }
+   },
+   "odd": 13,
+   "ties_C": 3,
+   "claims": {
+    "A_doubleBeatsKv1": 0.935,
+    "B_coverBeatsKv1": 0.925,
+    "C_layersBeatCover": 0.922,
+    "D_kv1AtLeast1": 0.071
+   }
+  },
+  {
+   "bare": 15,
+   "reachable": 286,
+   "notReachable": 14,
+   "layersLeftPercent": {
+    "p5": 1.132,
+    "median": 2.754,
+    "p95": 9.384
+   },
+   "gains": {
+    "base": {
+     "p5": -0.007,
+     "median": 0.007,
+     "p95": 0.007,
+     "atLeast": 2
+    },
+    "layers": {
+     "p5": 0.886,
+     "median": 7.156,
+     "p95": 17.395,
+     "atLeast": 3
+    },
+    "double": {
+     "p5": 0.549,
+     "median": 3.713,
+     "p95": 9.661,
+     "atLeast": 3
+    },
+    "cover": {
+     "p5": 4.827,
+     "median": 10.715,
+     "p95": 20.31,
+     "atLeast": 26
+    },
+    "kv1": {
+     "p5": 0.022,
+     "median": 0.447,
+     "p95": 3.303,
+     "atLeast": 3
+    },
+    "sodium": {
+     "p5": 2.732,
+     "median": 4.285,
+     "p95": 9.06,
+     "atLeast": 8
+    }
+   },
+   "odd": 11,
+   "ties_C": 3,
+   "claims": {
+    "A_doubleBeatsKv1": 0.909,
+    "B_coverBeatsKv1": 0.941,
+    "C_layersBeatCover": 0.259,
+    "D_kv1AtLeast1": 0.283
+   }
+  },
+  {
+   "bare": 30,
+   "reachable": 200,
+   "notReachable": 100,
+   "layersLeftPercent": {
+    "p5": 1.434,
+    "median": 4.748,
+    "p95": 37.38
+   },
+   "gains": {
+    "base": {
+     "p5": -0.007,
+     "median": 0.007,
+     "p95": 0.007,
+     "atLeast": 2
+    },
+    "layers": {
+     "p5": 0.183,
+     "median": 3.098,
+     "p95": 10.1,
+     "atLeast": 3
+    },
+    "double": {
+     "p5": 0.168,
+     "median": 1.545,
+     "p95": 5.427,
+     "atLeast": 3
+    },
+    "cover": {
+     "p5": 9.529,
+     "median": 18.04,
+     "p95": 22.5,
+     "atLeast": 85
+    },
+    "kv1": {
+     "p5": 0.037,
+     "median": 0.505,
+     "p95": 4.49,
+     "atLeast": 4
+    },
+    "sodium": {
+     "p5": 2.439,
+     "median": 3.523,
+     "p95": 18.772,
+     "atLeast": 9
+    }
+   },
+   "odd": 6,
+   "ties_C": 3,
+   "claims": {
+    "A_doubleBeatsKv1": 0.72,
+    "B_coverBeatsKv1": 0.94,
+    "C_layersBeatCover": 0.01,
+    "D_kv1AtLeast1": 0.3
+   }
+  }
+ ]
+}

@@ -58,11 +58,11 @@
 <p>Each gain compares one change with the damage settings above. Try one at a time. The damage sliders keep their original values.</p>
 <p id="progress" role="status"></p>
 <table><thead><tr><th>Repair</th><th>Gain in block temperature</th><th>Preview</th></tr></thead><tbody></tbody></table>
-<small>“At least” means the damage no longer stops the signal: the healthy part of the fibre gives out first.</small>
+<small>“At least” means the damage no longer stops the signal: the healthy part of the fibre gives out first, or the search reached its 60 °C ceiling.</small>
 </section>
 <section>
 <h2>How sure is this?</h2>
-<p>Many of the model’s numbers are uncertain, so we repeated the comparison with 300 different sets of them. <strong>The best repair depends on how far the myelin has pulled back.</strong> If it has barely moved, rebuilding the layers wins. If it has moved a lot, covering the bare ends wins. Blocking Kv1 usually buys less than 1 °C.</p>
+<p>Many of the model’s numbers are uncertain, so we repeated the comparison with 300 different sets of them. <strong>The best repair depends on how far the myelin has pulled back.</strong> If it has barely moved, rebuilding the layers wins. If it has moved a lot, covering the bare ends wins. In between, the answer is uncertain. Blocking Kv1 usually buys less than 1 °C.</p>
 <div id="study"></div>
 </section>
 <section><h2>How it works</h2>
@@ -76,12 +76,12 @@
 <ul>
 <li><strong>Anything about a person.</strong> Real symptoms come from thousands of different fibres, plus sweating, blood flow and effort. This is one fibre with one damaged stretch.</li>
 <li><strong>The exact temperature in MS.</strong> MS affects the brain, spinal cord and optic nerves. This model is of a nerve in a limb, 10 µm wide. Most optic nerve fibres are far thinner <a href="#s10">[10]</a>.</li>
-<li><strong>Whether a treatment works.</strong> “Block Kv1” closes every one of those channels, which no safe dose does. A drug that blocks potassium channels, fampridine, helped some people with MS walk faster in a trial <a href="#s9">[9]</a>. This model says nothing about who, or how much. Drugs of this type also act elsewhere in the nervous system.</li>
+<li><strong>Whether a treatment works.</strong> “Block Kv1” closes every one of those channels, which no safe dose does. A drug that blocks potassium channels, fampridine, helped some people with MS walk faster in a trial <a href="#s9">[9]</a>. In damaged rat nerve, blocking potassium channels raised the block temperature of most fibres <a href="#s11">[11]</a>, the same direction as here. This model says nothing about who would benefit, or how much. Drugs of this type also act elsewhere in the nervous system.</li>
 <li><strong>How many Kv1 channels there are.</strong> We found no count for this fibre, so the page uses one borrowed value and the study above varies it 100-fold.</li>
 <li><strong>What pulling back the myelin does by itself.</strong> In this model it both uncovers channels and breaks the tight seal beside the node. The two are not separated.</li>
 <li><strong>What the body changes over time.</strong> Damaged fibres in MS can grow new sodium channels along the bare stretch <a href="#s8">[8]</a>. Here the bare stretch has none.</li>
 </ul>
-<p>The drawing is not to scale. Block temperatures move by up to about 0.3 °C if the simulation is run on a finer grid.</p>
+<p>The drawing is not to scale. Block temperatures move by up to about 0.3 °C if the simulation is run on a finer grid. Signals here travel about 10% slower than in another implementation that uses the original, coarser grid <a href="#s14">[14]</a>; on that grid the two agree within 3.4%.</p>
 </section>
 <section><h2>Sources</h2>
 <ol class="sources">
@@ -97,6 +97,8 @@
 <li id="s10">Perge JA et al. (2009). How the optic nerve allocates space, energy capacity, and information. J Neurosci 29:7917-28. <a href="https://doi.org/10.1523/JNEUROSCI.5200-08.2009">doi:10.1523/JNEUROSCI.5200-08.2009</a></li>
 <li id="s11">Bostock H, Sears TA, Sherratt RM (1981). The effects of 4-aminopyridine and tetraethylammonium ions on normal and demyelinated mammalian nerve fibres. J Physiol 313:301-15. In rat nerve, blocking potassium channels raised the block temperature of most damaged fibres. <a href="https://doi.org/10.1113/jphysiol.1981.sp013666">doi:10.1113/jphysiol.1981.sp013666</a></li>
 <li id="s12">Frohman TC et al. (2013). Uhthoff’s phenomena in MS: clinical features and pathophysiology. Nat Rev Neurol 9:535-40. <a href="https://doi.org/10.1038/nrneurol.2013.98">doi:10.1038/nrneurol.2013.98</a></li>
+<li id="s13">Frankenhaeuser B, Moore LE (1963). The effect of temperature on the sodium and potassium permeability changes in myelinated nerve fibres of Xenopus laevis. J Physiol 169:431-7. Guided the range for how maximum conductance changes with warmth. <a href="https://doi.org/10.1113/jphysiol.1963.sp007269">doi:10.1113/jphysiol.1963.sp007269</a></li>
+<li id="s14">ROsorioL/tsins-model, <code>mrg_validation.csv</code>. Another implementation of [1], used to check signal speeds. <a href="https://github.com/ROsorioL/tsins-model">github.com/ROsorioL/tsins-model</a></li>
 </ol>
 </section>
 </main>

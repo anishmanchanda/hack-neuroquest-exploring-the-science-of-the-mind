@@ -19,9 +19,9 @@ A damaged nerve fibre can carry a signal at one temperature and lose it half a d
 
 **Method.** We solved the McIntyre-Richardson-Grill model of a mammalian motor nerve fibre [1] from its published equations, and added the Kv1 potassium channels that sit under the myelin [2]. One stretch is damaged in two ways: thinner myelin, and myelin pulled back from the node, as seen in a mouse model of MS [7]. We find the temperature at which the signal is lost, then apply one repair at a time and measure how far that temperature moves.
 
-We set pass marks before building. Signal speeds are within 3.4% of another implementation of the same model on the same grid. A healthy fibre conducted at every degree tested from 20 to 50 °C.
+We set pass marks before building. On the published grid, signal speeds are within 3.4% of another implementation of the same model. The results use a finer grid, where signals are 10 to 11% slower. A healthy fibre conducted at every degree tested from 20 to 50 °C.
 
-For the ranking, we drew 300 sets of uncertain values and fixed the questions before running the study.
+For the ranking, we drew 300 sets of uncertain values and fixed the questions before running the study. We later corrected two faults in it after seeing a first run; no verdict changed (docs/STUDY.md).
 
 **Findings.**
 
@@ -34,13 +34,16 @@ The best repair depends on how far the myelin has pulled back. Shares are of the
 | Doubling the layers beats blocking Kv1 | 99% | 96% | 76% |
 | Blocking Kv1 buys at least 1 °C | 6% | 28% | 29% |
 | Median gain: restore layers | 15.2 °C | 7.3 °C | 3.1 °C |
-| Median gain: cover the ends | 5.6 °C | 11.2 °C | 18.4 °C |
+| Median gain: double the layers | 7.5 °C | 3.7 °C | 1.6 °C |
+| Median gain: cover the ends | 5.6 °C | 11.2 °C | at least 18.4 °C |
+| Median gain: 25% more sodium channels | 5.3 °C | 4.4 °C | 3.5 °C |
 | Median gain: block Kv1 | 0.2 °C | 0.4 °C | 0.5 °C |
 | Sets that could be matched, of 300 | 300 | 290 | 201 |
 
 - **Barely pulled back:** rebuilding the layers wins.
-- **Pulled back a lot:** covering the ends wins, and rebuilding the layers does much less.
-- **Blocking Kv1** usually buys less than 1 °C, even with every channel closed. That is small next to the other repairs, but not nothing: warming by 0.8 °C was enough to worsen symptoms in the study above.
+- **In between (15 µm):** uncertain. Neither wins often enough to call.
+- **Pulled back a lot:** covering the ends wins. Rebuilding the layers does much less, about as much as adding sodium channels.
+- **Blocking Kv1**, a potassium channel, usually buys less than 1 °C, even with every channel closed. That is small next to the other repairs, but not nothing: warming by 0.8 °C was enough to worsen symptoms in the study above. Covering the ends also hides the Kv1 channels, so part of its lead over blocking them is built in.
 
 **What it doesn't show.** This is one simulated limb nerve fibre with one damaged stretch. It says nothing about a person or whether a treatment works. The ranges we drew from were our own choices.
 
@@ -62,7 +65,8 @@ The best repair depends on how far the myelin has pulled back. Shares are of the
 10. Perge JA et al. (2009). How the optic nerve allocates space, energy capacity, and information. J Neurosci 29:7917-28. doi:10.1523/JNEUROSCI.5200-08.2009
 11. Bostock H, Sears TA, Sherratt RM (1981). The effects of 4-aminopyridine and tetraethylammonium ions on normal and demyelinated mammalian nerve fibres. J Physiol 313:301-15. In rat nerve, blocking potassium channels raised the block temperature of most damaged fibres. doi:10.1113/jphysiol.1981.sp013666
 12. Frohman TC et al. (2013). Uhthoff’s phenomena in MS: clinical features and pathophysiology. Nat Rev Neurol 9:535-40. doi:10.1038/nrneurol.2013.98
-13. Speed check: ROsorioL/tsins-model on GitHub, mrg_validation.csv, another implementation of [1]. https://github.com/ROsorioL/tsins-model
+13. Frankenhaeuser B, Moore LE (1963). The effect of temperature on the sodium and potassium permeability changes in myelinated nerve fibres of Xenopus laevis. J Physiol 169:431-7. doi:10.1113/jphysiol.1963.sp007269
+14. Speed check: ROsorioL/tsins-model on GitHub, mrg_validation.csv, another implementation of [1]. https://github.com/ROsorioL/tsins-model
 
 ## AI disclosure
 Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. Claude chose the idea, wrote the nerve model and study, and reviewed and tested the page. The page itself uses no AI. Everything was written for this event, starting on 25 December 2026. See DISCLOSURES.md.

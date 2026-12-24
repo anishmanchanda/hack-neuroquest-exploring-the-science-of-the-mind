@@ -35,15 +35,20 @@ The best repair depends on how far the myelin has pulled back. Shares are of the
 | Doubling the layers beats blocking Kv1 | 99% | 96% | 76% |
 | Blocking Kv1 buys at least 1 °C | 6% | 28% | 29% |
 | Median gain: restore layers | 15.2 °C | 7.3 °C | 3.1 °C |
-| Median gain: cover the ends | 5.6 °C | 11.2 °C | 18.4 °C |
+| Median gain: double the layers | 7.5 °C | 3.7 °C | 1.6 °C |
+| Median gain: cover the ends | 5.6 °C | 11.2 °C | at least 18.4 °C |
+| Median gain: 25% more sodium channels | 5.3 °C | 4.4 °C | 3.5 °C |
 | Median gain: block Kv1 | 0.2 °C | 0.4 °C | 0.5 °C |
 | Sets that could be matched, of 300 | 300 | 290 | 201 |
 
 - **Barely pulled back:** rebuilding the layers wins.
-- **Pulled back a lot:** covering the ends wins, and rebuilding the layers does much less.
-- **Blocking Kv1** usually buys less than 1 °C, even with every channel closed. That is small next to the other repairs, but not nothing: warming by 0.8 °C was enough to worsen symptoms in the study above.
+- **In between (15 µm):** uncertain. Neither wins often enough to call.
+- **Pulled back a lot:** covering the ends wins. Rebuilding the layers does much less, about as much as adding sodium channels.
+- **Blocking Kv1**, a potassium channel, usually buys less than 1 °C, even with every channel closed. That is small next to the other repairs, but not nothing: warming by 0.8 °C was enough to worsen symptoms in the study above. Covering the ends also hides the Kv1 channels, so part of its lead over blocking them is built in.
 
 Two of the 300 sets at 5 µm started above the 37.5 °C they were solved for (by 0.5 and 2.7 °C), because the signal is lost and then returns as they warm. They are included. Leaving them out moves the shares above by less than one point.
+
+At 30 µm, 99 sets could not be matched because the signal was lost at 37.5 °C even with full myelin. Leaving them out favours restoring the layers, which could not have helped them. Gains are "at least" values when a repaired fibre was still working at 60 °C, where the search stops, or when the healthy fibre failed first.
 
 All numbers are in [`results/study.json`](results/study.json). They describe a simulated fibre, not a treatment.
 
@@ -67,17 +72,17 @@ We set pass marks before building. `node bench/check.mjs` writes the first four 
 
 | Pass mark | Result |
 |---|---|
-| Signal speeds within 10% of another implementation of the same model | Pass. Worst gap 3.4% over nine fibre sizes |
+| Signal speeds within 10% of another implementation of the same model | Pass on the published grid: worst gap 3.4% over nine fibre sizes. **On the finer grid used for the results, signals are 10 to 11% slower**, at or just past the mark |
 | A healthy fibre conducts from 20 to 42 °C | Pass. It conducted at every degree tested from 20 to 50 °C |
 | Block temperature falls as myelin thins | Pass |
 | Blocking Kv1 raises the block temperature | Pass. By 0.5 to 0.9 °C in three damaged fibres |
-| At least one ranking of repairs holds in 90% of parameter sets | Pass. Covering the ends beats blocking Kv1 in at least 98.7% at every damage level |
+| At least one ranking of repairs holds in 90% of parameter sets | Pass. Restoring the layers beats covering the ends in 95% of sets at 5 µm and 1% at 30 µm |
 
-**Accuracy.** The published grid put block temperatures 2 to 4 °C too high in damaged fibres, so we cut every section into six. That also makes signals 10 to 11% slower than the other implementation, which uses the published grid; the 3.4% above compares like with like. A finer grid and time step still move them by up to about 0.3 °C.
+**Accuracy.** The published grid put block temperatures 2 to 4 °C too high in damaged fibres, so we cut every section into six.  A finer grid and time step still move them by up to about 0.3 °C.
 
 **What we changed along the way.**
 - Thinning the myelin alone left the Kv1 channels hidden, so blocking them did nothing. We then added the second kind of damage, uncovered membrane.
-- The study was run in full twice. The first run used a test pulse too weak to start thick, cool fibres, and a search that missed a rare case where the signal is lost and then returns at a higher temperature. We fixed both and reran it with the same draws and the same questions.
+- The study was corrected twice, and we had seen the first full run's results before the second correction. The questions, ranges and random seed never changed, and neither did any verdict. [docs/STUDY.md](docs/STUDY.md) has the full history.
 
 ## What it can't tell you
 
@@ -98,6 +103,8 @@ The full list, with links, is at the bottom of the page.
 - Schauf & Davis (1974). J Neurol Neurosurg Psychiatry 37:152. doi:10.1136/jnnp.37.2.152
 - Stephanova (1989). Biol Cybern 60:439. doi:10.1007/BF00204699
 - Davis et al. (2008). Neurology 70:1098. doi:10.1212/01.wnl.0000291009.69226.4d
+- Bostock, Sears & Sherratt (1981). J Physiol 313:301. doi:10.1113/jphysiol.1981.sp013666
+- Frankenhaeuser & Moore (1963). J Physiol 169:431. doi:10.1113/jphysiol.1963.sp007269
 - Speed check: [ROsorioL/tsins-model](https://github.com/ROsorioL/tsins-model), `mrg_validation.csv`.
 
 Claude and OpenAI Codex wrote the code. See [DISCLOSURES.md](DISCLOSURES.md). MIT licence.
