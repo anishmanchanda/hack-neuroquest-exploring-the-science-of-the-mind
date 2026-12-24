@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half a Degree</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+<main>
+<header>
+<h1>Half a Degree</h1>
+<p>A damaged nerve fibre can carry a signal at one temperature and lose it half a degree higher. Warm this one and see.</p>
+<small>A simulation of one peripheral nerve fibre. Not medical advice, and not a prediction for any person.</small>
+</header>
+<figure>
+<div class="row"><strong>Voltage along the fibre</strong><small>Slow motion →</small></div>
+<canvas aria-label="Voltage trace aligned with myelin sleeves between nodes 7 and 14" role="img"></canvas>
+<small id="key"></small>
+<div class="row playback">
+<button id="play" disabled>Play</button>
+<input id="time" type="range" aria-label="Simulation time" min="0" value="0" disabled>
+<span id="clock">… ms</span>
+</div>
+</figure>
+<section>
+<div class="heat">
+<div>
+<div class="row"><label for="temp">Temperature</label><output id="reading" for="temp"></output></div>
+<input id="temp" type="range" min="34" max="41" step=".1" value="37">
+<div class="row"><small>34 °C</small><small>41 °C</small></div>
+</div>
+<div>
+<div id="scale" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="references">
+<span>37.0 °C</span>normal body temperature
+<span>37.8 °C</span>+0.8 °C, the warming used in a 2008 study of people with MS
+<span id="block"></span>this fibre’s block temperature
+</div>
+</div>
+</div>
+<p id="result" aria-live="polite">Simulating the signal…</p>
+</section>
+<section>
+<h2>Damage</h2>
+<div id="examples" class="buttons"></div>
+<div class="pair">
+<div><div class="row"><label for="layers">Myelin layers left</label><output id="percent" for="layers"></output></div>
+<input id="layers" type="range" min="0" max="1000">
+<div class="row"><small>0.5%</small><small>100%</small></div></div>
+<div><div class="row"><label for="bare">Membrane uncovered at each end</label><output id="length" for="bare"></output></div>
+<input id="bare" type="range" min="0" max="49">
+<div class="row"><small>0 µm</small><small>49 µm</small></div></div>
+</div>
+</section>
+<section>
+<h2>What would each repair buy?</h2>
+<p>Each gain compares one change with the damage settings above. Try one at a time. The damage sliders keep their original values.</p>
+<p id="progress"></p>
+<table><thead><tr><th>Repair</th><th>Gain in block temperature</th><th>Preview</th></tr></thead><tbody></tbody></table>
+<small>“At least” means the damage no longer stops the signal: the healthy part of the fibre gives out first. “Unknown” means this damage has no block temperature to improve on.</small>
+</section>
+<section>
+<h2>How sure is this?</h2>
+<div id="study"></div>
+</section>
+<section><h2>How it works</h2><!-- TEXT --></section>
+<section><h2>What this can't tell you</h2><!-- TEXT --></section>
+<section><h2>Sources</h2><!-- TEXT --></section>
+</main>
+</html>

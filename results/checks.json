@@ -150,19 +150,19 @@
    "myelin": 0.02,
    "bare": 10,
    "with": 35.3,
-   "without": 35.78
+   "without": 35.79
   },
   {
    "myelin": 0.03,
    "bare": 20,
-   "with": 36.03,
-   "without": 36.82
+   "with": 36.04,
+   "without": 36.83
   },
   {
    "myelin": 0.1,
    "bare": 40,
-   "with": 35.33,
-   "without": 36.27
+   "with": 35.32,
+   "without": 36.28
   }
  ]
 }

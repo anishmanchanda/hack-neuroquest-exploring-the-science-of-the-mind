@@ -3,6 +3,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { writeFileSync } from 'node:fs';
 import { blockTemp, outcome } from '../src/fibre.js';
 const DRAWS = +(process.argv[2] || 300), SEED = 20261225, BARE = [5, 15, 30], TARGET = 37.5, HI = 60;
+const beats = (a, b) => a.gain > b.gain && !(a.where === 'above' && b.where === 'above');
 const r3 = x => +x.toFixed(3);
 function rng(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; }; }
 export function draw(i) {
@@ -20,7 +21,7 @@ function one(i) {
   const p = draw(i);
   return { i, p, cases: BARE.map(bare => {
     const myelin = solveMyelin({ ...p, bare }); if (myelin === null) return { bare, myelin };
-    const o = { ...p, bare, myelin }, gain = e => { const b = blockTemp({ ...o, ...e }, 30, HI, .02); return b.where === 'unstarted' ? null : r3(b.t - TARGET); };
+    const o = { ...p, bare, myelin }, gain = e => { const b = blockTemp({ ...o, ...e }, 30, HI, .02); return { gain: r3(b.t - TARGET), where: b.where }; };
     return { bare, myelin: +myelin.toPrecision(4), base: gain({}), layers: gain({ myelin: 1 }), double: gain({ myelin: Math.min(1, 2 * myelin) }),
       cover: gain({ bare: 0 }), kv1: gain({ kv1: 0 }), sodium: gain({ naNode: p.naNode * 1.25 }) };
   }) };
@@ -36,9 +37,12 @@ if (isMainThread) {
   const summary = BARE.map((bare, j) => {
     const c = rows.map(r => r.cases[j]), good = c.filter(x => x.myelin !== null), share = f => r3(good.filter(f).length / good.length);
     const gains = Object.fromEntries(['base', 'layers', 'double', 'cover', 'kv1', 'sodium'].map(k => {
-      const a = good.map(x => x[k]).filter(x => x !== null); return [k, { p5: q(a, .05), median: q(a, .5), p95: q(a, .95), noStart: good.length - a.length, atTop: a.filter(x => x >= HI - TARGET - .05).length }]; }));
+      const a = good.map(x => x[k].gain); return [k, { p5: q(a, .05), median: q(a, .5), p95: q(a, .95), atLeast: good.filter(x => x[k].where === 'above').length }]; }));
     return { bare, reachable: good.length, notReachable: c.length - good.length, layersLeftPercent: { p5: r3(100 * q(good.map(x => x.myelin), .05)), median: r3(100 * q(good.map(x => x.myelin), .5)), p95: r3(100 * q(good.map(x => x.myelin), .95)) }, gains,
-      claims: { A_doubleBeatsKv1: share(x => x.double > x.kv1), B_coverBeatsKv1: share(x => x.cover > x.kv1), C_layersBeatCover: share(x => x.layers > x.cover), D_kv1AtLeast1: share(x => x.kv1 >= 1) } };
+      // Two repairs that both reach the limit of the healthy fibre are a tie, so neither beats the other.
+      odd: good.filter(x => ['base', 'layers', 'double', 'cover', 'kv1', 'sodium'].some(k => !['inside', 'above'].includes(x[k].where))).length,
+      ties_C: good.filter(x => x.layers.where === 'above' && x.cover.where === 'above').length,
+      claims: { A_doubleBeatsKv1: share(x => beats(x.double, x.kv1)), B_coverBeatsKv1: share(x => beats(x.cover, x.kv1)), C_layersBeatCover: share(x => beats(x.layers, x.cover)), D_kv1AtLeast1: share(x => x.kv1.gain >= 1) } };
   });
   writeFileSync('results/study.json', JSON.stringify({ draws: DRAWS, seed: SEED, target: TARGET, summary, rows }) + '\n');
   console.log(JSON.stringify(summary, null, 1));

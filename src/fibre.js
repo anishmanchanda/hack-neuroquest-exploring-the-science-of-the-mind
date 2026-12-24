@@ -172,11 +172,19 @@ export function outcome(opts) {
   return r.passed ? 'passed' : isNaN(r.arrive[at - 2]) ? 'unstarted' : 'lost';
 }
 // Temperature above which the signal is lost at the damage, by bisection between lo and hi.
-// where: 'inside' (found), 'above' (still passes at hi), 'below' (already lost at lo), 'unstarted'.
-export function blockTemp(opts, lo = 20, hi = 50, tol = .02) {
-  const at = temp => outcome({ ...opts, temp }), first = at(lo), last = at(hi);
+// where: 'inside' (found); 'below' (already lost at lo); 'unstarted' (never starts at lo);
+// 'above': the damage is no longer what limits the fibre. Either the signal still passes at hi,
+// or the healthy part fails to start it first. The true value is then at least t.
+export function* blockSearch(lo = 20, hi = 60, tol = .02) { // yields temperatures, is sent outcomes
+  const first = yield lo;
   if (first !== 'passed') return { t: lo, where: first === 'lost' ? 'below' : 'unstarted' };
-  if (last !== 'lost') return { t: hi, where: last === 'passed' ? 'above' : 'unstarted' };
-  while (hi - lo > tol) { const m = (lo + hi) / 2; if (at(m) === 'passed') lo = m; else hi = m; }
-  return { t: (lo + hi) / 2, where: 'inside' };
+  let last = yield hi;
+  if (last === 'passed') return { t: hi, where: 'above' };
+  while (hi - lo > tol) { const m = (lo + hi) / 2, r = yield m; if (r === 'passed') lo = m; else { hi = m; last = r; } }
+  return { t: (lo + hi) / 2, where: last === 'lost' ? 'inside' : 'above' };
+}
+export function blockTemp(opts, lo, hi, tol) {
+  const s = blockSearch(lo, hi, tol); let q = s.next();
+  while (!q.done) q = s.next(outcome({ ...opts, temp: q.value }));
+  return q.value;
 }
