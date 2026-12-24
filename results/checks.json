@@ -3,46 +3,55 @@
   {
    "fibre": 5.7,
    "ours": 22.22,
+   "fine": 20.51,
    "other": 23
   },
   {
    "fibre": 7.3,
    "ours": 32.43,
+   "fine": 29.27,
    "other": 33
   },
   {
    "fibre": 8.7,
    "ours": 42.11,
+   "fine": 38.1,
    "other": 42.8
   },
   {
    "fibre": 10,
    "ours": 51.11,
+   "fine": 44.88,
    "other": 50.5
   },
   {
    "fibre": 11.5,
    "ours": 57.14,
+   "fine": 51.95,
    "other": 58.5
   },
   {
    "fibre": 12.8,
    "ours": 63.53,
+   "fine": 57.6,
    "other": 64.9
   },
   {
    "fibre": 14,
    "ours": 72.26,
+   "fine": 64,
    "other": 71.3
   },
   {
    "fibre": 15,
    "ours": 77.33,
+   "fine": 0,
    "other": 78
   },
   {
    "fibre": 16,
    "ours": 82.76,
+   "fine": 0,
    "other": 84.3
   }
  ],
@@ -52,114 +61,108 @@
   {
    "myelin": 0.03,
    "bare": 0,
-   "outcomes": "pppppppppppppppppppppppppppppll"
+   "outcomes": "pppppppppppppppppppppppppplllll"
   },
   {
    "myelin": 0.02,
    "bare": 0,
-   "outcomes": "pppppppppppppppppppppppplllllll"
+   "outcomes": "pppppppppppppppppppppllllllllll"
   },
   {
    "myelin": 0.015,
    "bare": 0,
-   "outcomes": "pppppppppppppppppppplllllllllll"
+   "outcomes": "pppppppppppppppppllllllllllllll"
   },
   {
    "myelin": 0.02,
    "bare": 10,
-   "outcomes": "pppppppppppppppppppplllllllllll"
+   "outcomes": "pppppppppppppppplllllllllllllll"
   },
   {
    "myelin": 0.03,
    "bare": 20,
-   "outcomes": "pppppppppppppppppppplllllllllll"
+   "outcomes": "pppppppppppppppppllllllllllllll"
   },
   {
    "myelin": 0.1,
    "bare": 40,
-   "outcomes": "pppppppppppppppppplllllllllllll"
+   "outcomes": "pppppppppppppppplllllllllllllll"
   }
  ],
  "accuracy": [
   {
    "myelin": 0.03,
    "bare": 0,
-   "base": 48.5,
-   "dt/2": 48.75,
-   "dt/4": 48.86,
-   "split2": 47.14,
-   "split4": 46.13,
-   "split4,dt/4": 46.55
+   "published": 48.5,
+   "used": 45.8,
+   "split12": 45.57,
+   "dt/4": 46.21,
+   "split12,dt/4": 45.97
   },
   {
    "myelin": 0.02,
    "bare": 0,
-   "base": 43.91,
-   "dt/2": 44.12,
-   "dt/4": 44.22,
-   "split2": 42.23,
-   "split4": 41.09,
-   "split4,dt/4": 41.41
+   "published": 43.91,
+   "used": 40.75,
+   "split12": 40.54,
+   "dt/4": 41.06,
+   "split12,dt/4": 40.83
   },
   {
    "myelin": 0.015,
    "bare": 0,
-   "base": 39.59,
-   "dt/2": 39.77,
-   "dt/4": 39.86,
-   "split2": 37.6,
-   "split4": 36.38,
-   "split4,dt/4": 36.63
+   "published": 39.59,
+   "used": 36.07,
+   "split12": 35.88,
+   "dt/4": 36.3,
+   "split12,dt/4": 36.09
   },
   {
    "myelin": 0.02,
    "bare": 10,
-   "base": 39.89,
-   "dt/2": 40.02,
-   "dt/4": 40.09,
-   "split2": 37.35,
-   "split4": 35.68,
-   "split4,dt/4": 35.83
+   "published": 39.89,
+   "used": 35.3,
+   "split12": 35.07,
+   "dt/4": 35.43,
+   "split12,dt/4": 35.19
   },
   {
    "myelin": 0.03,
    "bare": 20,
-   "base": 39.42,
-   "dt/2": 39.49,
-   "dt/4": 39.53,
-   "split2": 37.56,
-   "split4": 36.37,
-   "split4,dt/4": 36.47
+   "published": 39.41,
+   "used": 36.04,
+   "split12": 35.77,
+   "dt/4": 36.14,
+   "split12,dt/4": 35.87
   },
   {
    "myelin": 0.1,
    "bare": 40,
-   "base": 37.56,
-   "dt/2": 37.59,
-   "dt/4": 37.6,
-   "split2": 36.28,
-   "split4": 35.58,
-   "split4,dt/4": 35.61
+   "published": 37.56,
+   "used": 35.33,
+   "split12": 35.03,
+   "dt/4": 35.37,
+   "split12,dt/4": 35.08
   }
  ],
  "kv1": [
   {
    "myelin": 0.02,
    "bare": 10,
-   "with": 39.89,
-   "without": 40.28
+   "with": 35.3,
+   "without": 35.78
   },
   {
    "myelin": 0.03,
    "bare": 20,
-   "with": 39.42,
-   "without": 40.02
+   "with": 36.03,
+   "without": 36.82
   },
   {
    "myelin": 0.1,
    "bare": 40,
-   "with": 37.56,
-   "without": 38.41
+   "with": 35.33,
+   "without": 36.27
   }
  ]
 }
