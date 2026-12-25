@@ -9,7 +9,7 @@ Warmth can silence a damaged nerve fibre. Which repair protects it best? In our 
 ## Links
 - Live page: https://anishmanchanda.github.io/hack-neuroquest-exploring-the-science-of-the-mind/
 - Code, tests and saved results: https://github.com/anishmanchanda/hack-neuroquest-exploring-the-science-of-the-mind
-- Narrated video: https://youtu.be/lf1I4m5FPXg
+- Narrated video: https://youtu.be/lf1l4m5FPXg
 
 ## Category
 Computational Neuroscience (also fits Neurological Disorders)
