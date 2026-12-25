@@ -8,7 +8,7 @@ Some people with multiple sclerosis (MS) see or move worse when they get warm an
 
 The page lets you warm one fibre, watch the signal die, and price each repair in degrees.
 
-[Live page](https://anishmanchanda.github.io/hack-neuroquest-exploring-the-science-of-the-mind/) · [Code](https://github.com/anishmanchanda/hack-neuroquest-exploring-the-science-of-the-mind) · [Narrated video]([[VIDEO]]) · [Slides](media/deck.pdf) · [Study rules and history](docs/STUDY.md) · [Submission text](SUBMISSION.md)
+[Live page](https://anishmanchanda.github.io/hack-neuroquest-exploring-the-science-of-the-mind/) · [Code](https://github.com/anishmanchanda/hack-neuroquest-exploring-the-science-of-the-mind) · [Narrated video](https://youtu.be/lf1I4m5FPXg) · [Slides](media/deck.pdf) · [Study rules and history](docs/STUDY.md) · [Submission text](SUBMISSION.md)
 
 ## Run it
 
