@@ -15,7 +15,7 @@ Warmth can silence a damaged nerve fibre. Which repair protects it best? In our 
 
 ## Project description
 
-**Main finding.** We simulated a damaged limb nerve fibre with 300 sets of uncertain values. When its myelin has barely pulled back from the node, rebuilding the layers buys more heat protection than covering the bare ends in 95% of 300 matched sets. When it has pulled back a lot, that falls to 1% of 206 matched sets. The best repair depends on the damage.
+**Main finding.** We simulated a damaged limb nerve fibre with 300 sets of uncertain values, each with its myelin first thinned until the signal fails at 37.5 °C. When its myelin has barely pulled back from the node, rebuilding the layers buys more heat protection than covering the bare ends in 95% of 300 matched sets. When it has pulled back a lot, that falls to 1% of 206 matched sets. The best repair depends on the damage, including how thin the remaining myelin is, which we did not vary on its own.
 
 **Scientific background.** Nerve signals jump between gaps in the fibre's myelin insulation. Many people with multiple sclerosis (MS), a disease that damages myelin, see or move worse when they get warm and recover when they cool. This is Uhthoff's phenomenon [12]. In one study, warming eight people with MS by 0.8 °C worsened an eye-movement problem, and cooling reversed it [6]. One likely reason is heat block: warm sodium channels shut sooner, so each node gives a shorter push, and a damaged stretch may not be set off.
 

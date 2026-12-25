@@ -32,7 +32,7 @@ scenes = [
   ("In this fibre, the flip comes at roughly ten micrometres of bare membrane at each end.", top('#comparison')),
   (f"We checked with three hundred sets of uncertain values. Restoring layers beat covering the ends {share(near)} percent of the time with little bare membrane, and {share(far)} percent with a lot.", top('#flip', 60)),
   ("Does it hold in other fibres? With two damaged stretches, yes. With one stretch in a thinner, central sized fibre, it did not fully flip.", top('#general', 150)),
-  ("This is a simulation, not a patient. But it says what to measure first: how far the myelin has pulled back.", top('#who')),
+  ("This is a simulation, not a patient. In it, the better repair depended on how far the myelin had pulled back. How thin the myelin is matters too, and we did not test that on its own.", top('#who')),
 ]
 runner = work / 'flite.mjs'
 runner.write_text("""import {WASI} from 'node:wasi'; import {readFileSync} from 'node:fs'
