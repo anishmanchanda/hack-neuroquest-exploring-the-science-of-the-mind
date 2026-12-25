@@ -2,6 +2,7 @@
 import { isMainThread, Worker, parentPort, workerData } from 'node:worker_threads'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { one, draw } from './study.mjs'
+import { DEFAULTS } from '../src/fibre.js'
 
 const draws = 40
 const lengths = [5, 8, 10, 12, 15, 20, 25, 30]
@@ -25,7 +26,7 @@ function simulate(i) {
 }
 if (isMainThread) {
   const rows = []
-  const workers = 4
+  const workers = +(process.env.WORKERS || 4)
   await Promise.all(Array.from({length:workers}, (_, start) => new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {workerData:{start,workers}})
     worker.on('message', row => {
@@ -37,7 +38,7 @@ if (isMainThread) {
   })))
   if (rows.length !== draws) throw Error('Missing draws')
   rows.sort((a,b) => a.i - b.i)
-  const result = { draws, seed:study.seed, target:study.target, lengths, variants, rows }
+  const result = { draws, seed:study.seed, target:study.target, dt:DEFAULTS.dt, split:DEFAULTS.split, lengths, variants, rows }
   writeFileSync(new URL('../results/extension.json',import.meta.url), JSON.stringify(result)+'\n')
 } else {
   for (let i = workerData.start; i < draws; i += workerData.workers) parentPort.postMessage(simulate(i))

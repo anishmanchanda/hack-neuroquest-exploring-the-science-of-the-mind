@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { curves, crossover, paired, series } from '../src/crossover.js'
-import { build, run } from '../src/fibre.js'
+import { curves, crossover, paired, series, endpoints, sharedCentral } from '../src/crossover.js'
+import { build, run, blockTemp } from '../src/fibre.js'
 
 const load = file => JSON.parse(readFileSync(new URL('../results/'+file+'.json',import.meta.url)))
 const original = load('study'), extra = load('extension')
@@ -36,7 +36,7 @@ test('follow-up uses the same original cases and shows all five distributions', 
 })
 
 test('switch counts require a match and a strict win at both lengths', () => {
-  const expected = {original:[28,28],thin:[9,14],sodium:[30,38],consecutive:[2,2],seal:[32,33],shield:[32,33],both:[34,35]}
+  const expected = {original:[29,29],thin:[9,14],sodium:[31,38],consecutive:[2,2],seal:[32,33],shield:[32,33],both:[34,35]}
   for (const [name,result] of Object.entries(expected)) {
     const {flips,n} = paired(extra.rows,name==='original' ? null : name)
     assert.deepEqual([flips,n],result,name)
@@ -73,5 +73,40 @@ test('blockade direction uses individual baselines, reports exclusions and repea
     assert.ok(c.shift>.02 && Math.abs(c.blocked-c.baseline-c.shift)<.002)
   }
   const differences = load('checks').accuracy.map(c=>+(c.published-c.used).toFixed(2))
-  assert.deepEqual([Math.min(...differences),Math.max(...differences)],[2.23,4.58])
+  assert.deepEqual([Math.min(...differences),Math.max(...differences)],[2.19,4.46])
+})
+
+test('paired analyses keep the same draws, with exclusions for every unmatched endpoint', () => {
+  const data = load('general')
+  assert.deepEqual(paired(original.rows), {n:204,short:202,long:201,flips:201})
+  assert.deepEqual(endpoints(data).map(x=>[x.name,x.from,x.to,x.n,x.excluded,x.flips]),[
+    ['limbTwo',2,20,19,41,19],
+    ['central',2,30,24,36,12],
+    ['centralTwo',2,30,40,20,40]
+  ])
+  assert.deepEqual(sharedCentral(data),{n:7,single:0,double:7})
+  assert.equal(new Set(data.rows.map(r=>r.i)).size,data.draws)
+  for (const r of data.rows) for (const [name,{lengths}] of Object.entries(data.settings)) {
+    assert.deepEqual(r.cases[name].map(c=>c.bare),lengths)
+  }
+})
+
+test('one and two damaged stretches in the thin geometry reproduce a saved matched draw', () => {
+  const study = load('general')
+  const row = study.rows.find(r=>['central','centralTwo'].every(key=>r.cases[key].at(-1).myelin!=null))
+  for (const [name,count] of [['central',1],['centralTwo',2]]) {
+    const c = row.cases[name].at(-1)
+    const change = study.settings[name].change
+    const opts = {...original.rows[row.i].p,...change,bare:c.bare,myelin:c.myelin}
+    const model = build(opts)
+    assert.equal(model.p.fibre,'central')
+    const hit = model.c.filter(x=>x.bare)
+    assert.deepEqual([...new Set(hit.map(x=>x.inter))],count===1 ? [10] : [10,11])
+    assert.ok(Math.abs(hit.reduce((total,x)=>total+x.L,0)-count*2*c.bare)<1e-8)
+    for (const [key,repair] of Object.entries({base:{},cover:{bare:0},layers:{myelin:1}})) {
+      const b = blockTemp({...opts,...repair},30,60,.02)
+      assert.equal(b.where,c[key].where)
+      assert.equal(+(b.t-study.target).toFixed(3),c[key].gain)
+    }
+  }
 })

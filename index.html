@@ -6,15 +6,21 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="src/app.js"></script>
-<main>
+<main id="top">
 <header>
-<h1>Half a Degree</h1>
-<p>A damaged nerve fibre can carry a signal at one temperature and lose it half a degree higher. Warm this one and see.</p>
-<p class="why">Many people with multiple sclerosis (MS) see or move worse when they get warm, and recover when they cool <a href="#s12">[12]</a>. This page shows one likely reason, one nerve fibre at a time, and measures what each repair would be worth in degrees.</p>
-<small>A simulation of one peripheral nerve fibre. Not medical advice, and not a prediction for any person.</small>
-<nav><a href="#comparison">Compare repairs ↓</a><a href="docs/demo.mp4">Watch walkthrough</a><a href="source.zip" download>Download source</a></nav>
+<nav aria-label="Project">
+<a class="brand" href="#top"><svg viewBox="0 0 44 44" width="40" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#10554e"/><path d="M5 23h9l4-12 6 22 4-13 2 3h9" stroke="#fffdf5" stroke-linejoin="round" stroke-width="2.4" fill="none"/></svg>Half a Degree</a>
+<a href="#warm">Simulator</a><a href="#comparison">Study</a><a href="#who">Classroom</a>
+<a class="video" href="docs/demo.mp4"><svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path fill="currentColor" d="M1 1v12l11-6Z"/></svg>Watch demo</a>
+</nav>
+<h1>The better repair <em>flips</em> with the damage</h1>
+<p>Heat can stop a signal in a damaged nerve. Which repair protects it better? In this simulation, it depends on how far the insulation, called myelin, has pulled back.</p>
+<div id="flip" class="flip"></div>
+<small>Simulated limb nerve fibres · Diagrams enlarged for clarity · <a href="#other">Does it hold in thinner fibres?</a></small>
 </header>
-<figure>
+<figure id="warm">
+<div class="row intro"><h2>Warm a nerve fibre</h2><div class="presets"><button data-temp="37">37.0 °C</button><button data-temp="37.8">37.8 °C</button></div></div>
+<p class="why">Some people with multiple sclerosis temporarily see or move worse when they warm up <a href="#s12">[12]</a>. Try warming this simulated fibre, then cooling it again.</p>
 <div class="row"><strong>Voltage along the fibre</strong><small>Slow motion →</small></div>
 <canvas aria-label="Voltage trace aligned with myelin sleeves between nodes 7 and 14" role="img"></canvas>
 <small id="key"></small>
@@ -42,24 +48,6 @@
 </div>
 <p id="result" aria-live="polite">Simulating the signal…</p>
 </section>
-<section id="comparison">
-<div class="eyebrow">Simulated gains · exploratory study</div>
-<h2>When does the better repair change?</h2>
-<p id="finding" role="status">Loading the repair comparison…</p>
-<div class="comparison-grid">
-<div>
-<strong>Gain in block temperature (°C)</strong>
-<canvas id="curves" aria-label="Median repair gains with shaded middle halves. Choose a length below to inspect the values." role="img"></canvas>
-<div class="x-label">Membrane uncovered at each end (µm)</div>
-</div>
-<div>
-<label for="inspect">Inspect a length</label> <select id="inspect"></select>
-<p id="matched"></p>
-<div id="legend" aria-live="polite"></div>
-</div>
-</div>
-<small>Dots show medians. Bands and ranges span the middle 50% of matched simulations. Select a repair to highlight it. Lines connect tested lengths. An asterisk marks a series with lower bounds at the selected length because the search or the healthy fibre reached its limit.</small>
-</section>
 <section>
 <h2>Damage</h2>
 <div id="examples" class="buttons"></div>
@@ -74,45 +62,95 @@
 </section>
 <section>
 <h2>What would each repair buy?</h2>
-<p>Each gain compares one change with the damage settings above. Try one at a time. The damage sliders keep their original values.</p>
+<p>Each repair is priced by how much warmer the fibre can get before its signal dies.</p>
 <p id="progress" role="status"></p>
+<div id="preview" hidden><span role="status"></span> <a href="#warm">View signal ↑</a></div>
 <table><thead><tr><th>Repair</th><th>Gain in block temperature</th><th>Preview</th></tr></thead><tbody></tbody></table>
 <small>“At least” means the damage no longer stops the signal: the healthy part of the fibre gives out first, or the search reached its 60 °C ceiling.</small>
 </section>
+<section id="comparison">
+<h2>Where does the best repair flip?</h2>
+<p id="finding" role="status">Loading the repair comparison…</p>
+<div class="comparison-grid">
+<div>
+<strong>Gain in block temperature (°C)</strong>
+<canvas id="curves" aria-label="Median repair gains with shaded middle halves. Choose a length below to inspect the values." role="img"></canvas>
+<div class="x-label">Membrane uncovered at each end (µm)</div>
+</div>
+<div>
+<label for="inspect">Inspect a length</label> <select id="inspect"></select>
+<p id="matched"></p>
+<div id="legend" aria-live="polite"></div>
+</div>
+</div>
+<small>Dots are medians and bands the middle half of the simulated fibres. * means some gains are “at least” values.</small>
+</section>
 <section>
 <h2>How sure is this?</h2>
-<p>Many of the model’s numbers are uncertain, so we repeated the comparison with 300 different sets of them. <strong>The best repair depends on how far the myelin has pulled back.</strong> If it has barely moved, rebuilding the layers wins. If it has moved a lot, covering the bare ends wins. In between, the answer is uncertain. Blocking Kv1 usually buys less than 1 °C.</p>
+<p>Many of the model’s numbers are uncertain, so we repeated the comparison with 300 different sets of them.</p>
+<p id="sure" role="status"></p>
+<p id="same"></p>
+<details><summary>See all five repairs across the 300 sets</summary>
 <div id="study"></div>
-<h3>Does the switch survive a change in structure?</h3>
-<p>We compared the same draws at both ends of the plot. A switch means restoring layers won at 5 µm and covering the ends won at 30 µm. Each row changes one assumption or combines the two changes at the sheath edge.</p>
-<div id="structure"></div>
-<p>The switch was less consistent with a thin fibre or sodium on the bare membrane. It remained common when we varied the seal and Kv1 separately. Only two pairs matched with two damaged stretches, too few to judge.</p>
-<small>These hypothetical variants use the first 40 draws. Only pairs close to the starting block temperature at both lengths count. Ties and inconclusive comparisons stay in the denominator. <a href="docs/STUDY.md">Methods</a> · <a href="results/extension.json">Simulation data</a></small>
-<h3>Does potassium blockade agree with experiment?</h3>
-<p>Bostock and colleagues measured a rise in block temperature in most demyelinated rat fibres after potassium channel blockade <a href="#s11">[11]</a>. We checked whether more than half of the simulated fibres also showed a rise larger than the search tolerance of 0.02 °C.</p>
+</details>
+<h3 id="other">Does it flip in thinner fibres?</h3>
+<p>MS can damage several stretches of a fibre in the brain, spinal cord or optic nerves. We tried a thinner geometry with the same limb nerve channels. This tests size and damage, not MS itself.</p>
+<p id="paired" role="status"></p>
+<p id="overlap"></p>
+<details><summary>Compare one and two damaged stretches</summary>
+<p>Each row shows how often restoring the layers beat covering the ends. The bottom number counts the sets that matched at that length alone.</p>
+<div id="general"></div>
+<p id="general-text"></p>
+</details>
+<h3>How close is the simulation to measurements?</h3>
+<p id="magnitude"></p>
+<details><summary>See the speed checks and the rat nerve comparison</summary>
+<p id="diameter"></p>
+<p id="accuracy"></p>
+<p>In rats, blocking potassium channels raised the block temperature of most damaged fibres <a href="#s11">[11]</a>. We can compare the direction here. We lack a matched recording of the size of that shift.</p>
 <p id="experiment"></p>
-<p>This checks direction only. We lack individual experimental temperatures for a magnitude comparison. Removing all Kv1 current in the model differs from applying a drug in rat nerve. <a href="results/blockade.json">Paired shifts and grid check</a></p>
+<small><a href="results/checks.json">Speed checks</a> · <a href="results/blockade.json">Potassium blockade</a> · <a href="docs/STUDY.md">Methods and corrections</a></small>
+</details>
+<details><summary>What changes if we adjust one feature at a time?</summary>
+<p>Each row changes one thing in the first 40 sets. A switch means restoring layers won at 5 µm and covering the ends won at 30 µm in the same set.</p>
+<div id="structure"></div>
+<small><a href="results/extension.json">Changes to the fibre</a> · <a href="results/general.json">Other fibres</a></small>
+</details>
 </section>
-<section><h2>How it works</h2>
+<section id="who">
+<h2>Try it in class</h2>
+<div class="pair top">
+<div><h3>Predict, warm, explain</h3>
+<p>In a neuroscience lesson, start with <a href="#warm" id="lesson">On the edge at 37.0 °C</a>. Predict what happens at 37.8 °C. Warm the fibre, try restoring its layers, then undo the repair. What changed?</p>
+<p>Myelin helps charge reach the next gap in the insulation. Extra layers can only help where they cover the fibre.</p></div>
+<div class="quiz"><h3>What about the middle case?</h3>
+<p id="question"></p>
+<div id="answers" class="buttons"></div>
+<div role="status" id="feedback"></div>
+</div>
+</div>
+<small>Answers stay in the browser. We have no classroom feedback yet.</small>
+</section>
+<section>
+<h2>What this can't tell you</h2>
+<p>This model cannot predict anyone’s symptoms or recommend a treatment. It follows one fibre. Real symptoms involve many different fibres.</p>
+<details><summary>What the model leaves out</summary>
+<ul>
+
+<li><strong>Whether a treatment works.</strong> “Block Kv1” closes every one of those channels, which no safe dose does. A related drug, fampridine, helped some people with MS walk faster in a trial <a href="#s9">[9]</a>. This model says nothing about who would benefit.</li>
+<li><strong>The exact temperature in MS.</strong> The page simulates a limb nerve fibre 10 µm wide. Most optic nerve fibres are far thinner <a href="#s10">[10]</a>. Our central-sized fibre has the right scale but borrows its channels from limb nerve.</li>
+<li><strong>How many Kv1 channels there are.</strong> We found no count, so the study varies it 100-fold.</li>
+<li><strong>What changes over time.</strong> Damaged fibres can grow new sodium channels along the bare stretch <a href="#s8">[8]</a>. The page leaves that out.</li>
+</ul>
+</details>
+<details><summary>How heat stops a nerve signal</summary>
 <p>A nerve signal jumps from node to node. At each node, sodium channels open and pour in charge. That charge has to travel through the fibre and set off the next node before the channels shut again.</p>
 <p>Myelin is the insulation in between. Where it is thin or missing, more charge is needed to reach the next node. Warmth makes the channels open and shut faster, so each node delivers a shorter pulse. A healthy fibre has plenty to spare. A damaged one may not, and the signal stops at the damage <a href="#s3">[3]</a><a href="#s4">[4]</a>. Cooling brings it back, because nothing new has been broken.</p>
 <p>The page solves a published model of a mammalian motor nerve fibre <a href="#s1">[1]</a>: 21 nodes, with the voltage inside the fibre and under the myelin tracked separately. One stretch, between nodes 10 and 11, is damaged. We added the Kv1 potassium channels that sit under the myelin beside each node, using rates measured in rat cortex <a href="#s2">[2]</a>. When the edge of the myelin pulls back, those channels are uncovered, as seen in a mouse model of MS <a href="#s7">[7]</a>.</p>
-<p>We modified the published MRG model by retuning the leak reversal potential in each channel-bearing patch so it rests at −80 mV. This balances the resting channel currents even when their densities change.</p>
-<p>To find the block temperature, the page warms the fibre in 2 °C steps until the signal is lost, then keeps halving that last step. A repair’s value is how far it moves that point.</p>
+<p>We also tuned the leak voltage of each patch so the fibre rests at −80 mV whatever channels it has. To find the block temperature, the page warms the fibre in 2 °C steps until the signal is lost, then keeps halving that last step.</p>
 <p>Heat block in simulated damaged fibres is not a new finding <a href="#s3">[3]</a><a href="#s4">[4]</a><a href="#s5">[5]</a>. What we add is one shared unit for different repairs, degrees of heat margin, and a test of which comparisons survive when the true parameters are unknown.</p>
-</section>
-<section><h2>What this can't tell you</h2>
-<ul>
-<li><strong>Anything about a person.</strong> Real symptoms come from thousands of different fibres, plus sweating, blood flow and effort. This is one fibre with one damaged stretch.</li>
-<li><strong>The exact temperature in MS.</strong> MS affects the brain, spinal cord and optic nerves. This model is of a nerve in a limb, 10 µm wide. Most optic nerve fibres are far thinner <a href="#s10">[10]</a>.</li>
-<li><strong>Whether a treatment works.</strong> “Block Kv1” closes every one of those channels, which no safe dose does. A drug that blocks potassium channels, fampridine, helped some people with MS walk faster in a trial <a href="#s9">[9]</a>. In damaged rat nerve, blocking potassium channels raised the block temperature of most fibres <a href="#s11">[11]</a>, the same direction as here. This model says nothing about who would benefit, or how much. Drugs of this type also act elsewhere in the nervous system.</li>
-<li><strong>How many Kv1 channels there are.</strong> We found no count for this fibre, so the page uses one borrowed value and the study above varies it 100-fold.</li>
-<li><strong>What pulling back the myelin does by itself.</strong> In this model it both uncovers channels and breaks the tight seal beside the node. The exploratory comparison above varies the seal and exposed Kv1 independently.</li>
-<li><strong>What the body changes over time.</strong> Damaged fibres in MS can grow new sodium channels along the bare stretch <a href="#s8">[8]</a>. Only the exploratory sodium variant adds them to the bare stretch.</li>
-</ul>
-<p>The drawing is not to scale. In six damaged fibres the published grid gave block temperatures about 2 to 5 °C higher than the grid used here. Block temperatures move by up to about 0.3 °C if the simulation is run on a finer grid. Signals here travel about 10% slower than in another implementation that uses the original, coarser grid <a href="#s14">[14]</a>; on that grid the two agree within 3.4%.</p>
-</section>
-<section><h2>Sources</h2>
+</details>
+<details><summary>Sources</summary>
 <ol class="sources">
 <li id="s1">McIntyre CC, Richardson AG, Grill WM (2002). Modeling the excitability of mammalian nerve fibers: influence of afterpotentials on the recovery cycle. J Neurophysiol 87:995-1006. Parameters read from ModelDB entry 3810. <a href="https://doi.org/10.1152/jn.00353.2001">doi:10.1152/jn.00353.2001</a></li>
 <li id="s2">Hallermann S, de Kock CPJ, Stuart GJ, Kole MHP (2012). State and location dependence of action potential metabolic cost in cortical pyramidal neurons. Nat Neurosci 15:1007-14. Kv1 rates, with the voltage shifts used by Cohen CCH et al. (2020), Cell 180:311-322 (ModelDB entry 260967). <a href="https://doi.org/10.1038/nn.3132">doi:10.1038/nn.3132</a></li>
@@ -128,7 +166,11 @@
 <li id="s12">Frohman TC et al. (2013). Uhthoff’s phenomena in MS: clinical features and pathophysiology. Nat Rev Neurol 9:535-40. <a href="https://doi.org/10.1038/nrneurol.2013.98">doi:10.1038/nrneurol.2013.98</a></li>
 <li id="s13">Frankenhaeuser B, Moore LE (1963). The effect of temperature on the sodium and potassium permeability changes in myelinated nerve fibres of Xenopus laevis. J Physiol 169:431-7. Guided the range for how maximum conductance changes with warmth. <a href="https://doi.org/10.1113/jphysiol.1963.sp007269">doi:10.1113/jphysiol.1963.sp007269</a></li>
 <li id="s14">ROsorioL/tsins-model, <code>mrg_validation.csv</code>. Another implementation of [1], used to check signal speeds. <a href="https://github.com/ROsorioL/tsins-model">github.com/ROsorioL/tsins-model</a></li>
+<li id="s15">Halar EM, DeLisa JA, Soine TL (1983). Nerve conduction studies in upper extremities: skin temperature corrections. Arch Phys Med Rehabil 64:412–416. Median motor temperature coefficient.</li>
+<li id="s16">Hursh JB (1939). Conduction velocity and diameter of nerve fibers. Am J Physiol 127:131–139. Approximate velocity rule for myelinated cat fibres. <a href="https://doi.org/10.1152/ajplegacy.1939.127.1.131">doi:10.1152/ajplegacy.1939.127.1.131</a></li>
 </ol>
+</details>
+<footer><a href="docs/STUDY.md">Study protocol</a> <a href="results/study.json" download>Raw simulation data</a> <a href="DISCLOSURES.md">Disclosures</a> <a id="source" href="source.zip" download hidden>Download source</a></footer>
 </section>
 </main>
 </html>

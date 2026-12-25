@@ -1,3 +1,6 @@
+import { sheath } from './sheath.js'
+import { DEFAULTS } from './fibre.js'
+import { speedSummary } from './text.js'
 import { draw } from './draw.js'
 import { examples, repair, repairs, sentence, threshold, degrees, gain, verdict, missing, loadStudy } from './text.js'
 
@@ -9,7 +12,9 @@ function add(parent, tag, text = '', cls = '') {
   parent.append(el)
   return el
 }
-const worker = new Worker(new URL('./worker.js', import.meta.url), {type:'module'})
+// Three workers share the searches. The first also runs the signal on show.
+const jobs = [['base'],['layers','cover'],['double','kv1','sodium']]
+const workers = jobs.map(() => new Worker(new URL('./worker.js', import.meta.url), {type:'module'}))
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const time = $('#time'), play = $('#play'), temp = $('#temp'), layers = $('#layers'), bare = $('#bare')
 const keys = Object.keys(repairs)
@@ -60,6 +65,8 @@ function update() {
   })
   const prefix = active === 'base' ? '' : repairs[active][0] + ' — '
   $('#result').textContent = prefix + (data ? sentence(+temp.value,data.state,block) : 'Simulating the signal…')
+  $('#preview').hidden = active==='base'
+  $('#preview span').textContent = $('#result').textContent
   const done = keys.filter(k=>blocks[k]).length
   $('#progress').textContent = done===keys.length ? '' : 'Calculating repairs… ' + done + ' of ' + keys.length
   const delta = k => blocks.base?.where==='inside' && ['inside','above'].includes(blocks[k]?.where)
@@ -81,15 +88,18 @@ function simulate() {
   play.disabled = time.disabled = true
   $('#clock').textContent = '… ms'
   $('#key').textContent = repair(base,active).bare ? 'Red line: voltage now. Dashed line: highest it reached. Between nodes 10 and 11 the red ends have no myelin.' : 'Red line: voltage now. Dashed line: highest it reached.'
+  for (const button of document.querySelectorAll('[data-temp]'))
+    button.setAttribute('aria-pressed', +temp.value===+button.dataset.temp)
   $('#reading').textContent = degrees(+temp.value)
   $('#percent').textContent = +(base.myelin*100).toFixed(2)+'%'
   $('#length').textContent = base.bare+' µm'
   layers.setAttribute('aria-valuetext',$('#percent').textContent)
   bare.setAttribute('aria-valuetext',$('#length').textContent)
   update()
-  worker.postMessage({id:++id,base,active,temp:+temp.value})
+  id++
+  workers.forEach((w,i) => w.postMessage({id,base,active,temp:+temp.value,keys:jobs[i],signal:!i}))
 }
-worker.onmessage = ({data: message}) => {
+for (const w of workers) w.onmessage = ({data: message}) => {
   if (message.id!==id) return
   if (message.error) { $('#result').textContent = message.error; return }
   if (message.frames) {
@@ -127,6 +137,14 @@ for (const [name,o] of Object.entries(examples)) add($('#examples'),'button',nam
 layers.oninput = () => damage({...base,myelin:.005**(1-layers.value/1000)})
 bare.oninput = () => damage({...base,bare:+bare.value})
 temp.oninput = simulate
+for (const button of document.querySelectorAll('[data-temp]')) button.onclick = () => {
+  temp.value = button.dataset.temp
+  simulate()
+}
+$('#lesson').onclick = () => {
+  temp.value = 37
+  damage(examples['On the edge'])
+}
 damage(examples['On the edge'])
 
 const claims = {
@@ -134,6 +152,53 @@ const claims = {
   B_coverBeatsKv1:'Covering the ends beats blocking Kv1.',
   C_layersBeatCover:'Restoring all layers beats covering the ends.',
   D_kv1AtLeast1:'Blocking Kv1 buys at least 1 °C.'
+}
+// The two ends of the main result, each with its own fibre to try.
+function cards(result) {
+  const all = flip(result), ends = [all[0],all.at(-1)]
+  const titles = ['Small gap','Large gap']
+  const names = ['Barely pulled back','Pulled back a lot']
+  ends.forEach((c,i) => {
+    const winner = c.layers>c.cover ? 'layers' : 'cover'
+    const card = add($('#flip'),'div','','card')
+    const title = add(card,'div','','row')
+    add(title,'strong',titles[i])
+    add(title,'span',c.bare+' µm exposed at each end')
+    add(card,'div','','sketch').innerHTML = sheath(c.bare)
+    const row = add(card,'div','','outcome')
+    add(row,'b',Math.round(100*c[winner])+'%')
+    const words = add(row,'div')
+    add(words,'strong',winner==='layers' ? 'Restoring layers wins' : 'Covering ends wins')
+    add(words,'small','Across '+c.n+' matched simulations')
+    const button = add(card,'button','Try this fibre')
+    button.setAttribute('aria-label','Try this fibre with '+c.bare+' µm exposed')
+    button.onclick = () => {
+      temp.value = 37
+      damage(examples[names[i]])
+      $('#warm').scrollIntoView({behavior:motion.matches ? 'auto' : 'smooth'})
+    }
+  })
+}
+function sure(result) {
+  const cases = flip(result)
+  const matched = paired(result.rows)
+  $('#same').textContent = 'What if we keep only the same parameter sets at both extremes? The winner flipped in '+
+    matched.flips+' of '+matched.n+' sets that matched both lengths within 0.1 °C of the target.'
+  $('#sure').textContent = 'Restoring layers beat covering the ends in '+
+    cases.map(c => Math.round(100*c.layers)+'% of '+c.n+' matched sets at '+c.bare+' µm').join(', ')+
+    '. We call a comparison uncertain when neither repair wins in at least 90% of matches.'
+  const mid = cases[1]
+  $('#question').textContent = 'At '+mid.bare+' µm exposed, which repair wins at least 90% of the time?'
+  const answer = mid.layers>=.9 ? 'Layers' : mid.cover>=.9 ? 'Ends' : 'Neither'
+  for (const choice of ['Layers','Ends','Neither']) {
+    const button = add($('#answers'),'button',choice)
+    button.onclick = () => {
+      for (const b of $('#answers').children) b.setAttribute('aria-pressed',b===button)
+      $('#feedback').textContent = (answer===choice ? 'Correct. ' : 'Try again. ')+
+        'Layers won in '+Math.round(100*mid.layers)+'%, covering in '+Math.round(100*mid.cover)+
+        '% of '+mid.n+' matches. Ties or shared limits count for neither repair.'
+    }
+  }
 }
 function study({summary,draws,target}) {
   const root = $('#study')
@@ -143,7 +208,7 @@ function study({summary,draws,target}) {
   select.onchange = () => {
     chart.replaceChildren()
     const {reachable,gains,claims:shares} = summary[select.selectedIndex]
-    add(chart,'p','In '+reachable+' of '+draws+' sets, thinning the myelin could stop the signal at exactly '+degrees(target)+'. Bars cover the middle 90% of gains and the dot marks the median. “More than measured” means the damage no longer stopped the signal before the healthy fibre failed or the search ended at 60 °C.')
+    add(chart,'p',reachable+' of '+draws+' sets could be matched to a fibre that loses its signal at '+degrees(target)+'. Bars show the middle 90% of gains, dots the median.')
     const low = Math.min(0,...keys.map(k=>gains[k].p5??0))
     const high = Math.max(.1,...keys.map(k=>gains[k].p95??0))
     const pct = n => 100*n/(high-low)+'%'
@@ -172,20 +237,20 @@ function study({summary,draws,target}) {
   select.onchange()
 }
 loadStudy(fetch).then(result => {
-  if (result) study(result)
-  else $('#study').textContent = missing
+  if (result) { cards(result); sure(result); study(result) }
+  else $('#flip').textContent = $('#question').textContent = $('#sure').textContent = missing
 })
 
-import {series, curves, plot, crossover, paired} from './crossover.js'
+import {series, curves, plot, crossover, paired, flip, general, endpoints, sharedCentral} from './crossover.js'
 
 function comparison(result) {
   const points = curves(result)
   const canvas = $('#curves'), select = $('#inspect')
   const interval = crossover(points)
   $('#finding').textContent = (interval
-    ? 'Restoring layers leads at short gaps. Covering the ends takes the lead between '+interval.join(' and ')+' µm in this sample. '
+    ? 'Restoring layers leads when little is uncovered. Covering the ends takes over between '+interval.join(' and ')+' µm. '
     : 'There is no clear switch in the median gains. ')+
-    'We tested the first '+result.draws+' parameter sets from the larger study at '+points.length+' lengths, matching each fibre to a block near '+degrees(result.target)+'.'
+    'Every fibre here starts out losing its signal near '+degrees(result.target)+'.'
   let focus, positions
   const buttons = {}
   for (const p of points) add(select,'option',p.bare+' µm')
@@ -241,5 +306,45 @@ report('extension').then(comparison).catch(() => {
 report('blockade').then(({byLength,grids}) => {
   const counts = byLength.map(r => r.positive+' of '+r.total+' at '+r.bare+' µm')
   const shifts = grids[0].cases.map(c => '+'+c.shift.toFixed(2)+' °C')
-  $('#experiment').textContent = 'The simulated rises exceeded that tolerance in '+counts.join(', ')+'. In the three benchmark fibres the shifts were '+shifts.join(', ')+'.'
+  $('#experiment').textContent = 'The simulated block temperature rose by more than 0.02 °C, the precision of the search, in '+counts.join(', ')+'. In the three benchmark fibres the shifts were '+shifts.join(', ')+'.'
 }).catch(() => { $('#experiment').textContent = 'The experimental comparison could not be loaded.' })
+
+const fibres = {limbTwo:'Limb fibre, two damaged stretches', central:'Central-sized fibre, one stretch', centralTwo:'Central-sized fibre, two stretches'}
+report('general').then(result => {
+  const all = general(result)
+  for (const [key,{cells}] of Object.entries(all)) {
+    const row = add($('#general'),'div','','chips')
+    add(row,'strong',fibres[key])
+    const list = add(row,'div')
+    for (const {bare,n,share,verdict} of cells) {
+      const chip = add(list,'span','','chip '+verdict.replace(' ','-'))
+      add(chip,'small',bare+' µm')
+      add(chip,'b',verdict==='too few' ? '–' : Math.round(100*share)+'%')
+      add(chip,'small',n+' of '+result.draws)
+    }
+  }
+  const pairs = endpoints(result)
+  const overlap = sharedCentral(result)
+  $('#overlap').textContent = 'Only '+overlap.n+' sets matched all four conditions. That is too few to say whether the extra damaged stretch caused the difference.'
+  const single = pairs.find(p=>p.name==='central'), double = pairs.find(p=>p.name==='centralTwo')
+  const score = p => p.flips+' of '+p.n
+  $('#paired').textContent = 'From '+single.from+' to '+single.to+' µm exposed, the winner flipped in '+
+    score(single)+' paired simulations with one damaged stretch and '+score(double)+
+    ' with two. Only sets that matched at both lengths count. That left out '+single.excluded+
+    ' and '+double.excluded+' of '+result.draws+' sets, respectively.'
+  $('#general-text').textContent = 'Green means at least 90%, orange at most 10%. A dash means fewer than 20 matches. '+
+    'The overall ranking flipped with two stretches in both fibre sizes. With one thin stretch the result remained uncertain at the longest length.'
+}).catch(() => { $('#paired').textContent = 'These results could not be loaded.' })
+report('checks').then(checks => {
+  const {temperature:t,diameter:d} = checks.external
+  $('#magnitude').textContent = 'The healthy '+t.fibre+' µm fibre sped up by '+t.model+' m/s per °C from '+
+    t.low+' to '+t.high+' °C. A human median nerve study reported '+t.reference+' m/s per °C of skin warming [15]. '+
+    'Our slope is '+Math.abs(t.percent).toFixed(1)+'% lower. Skin temperature and fibre temperature can differ.'
+  const c = d.cases.find(c=>c.fibre===t.fibre)
+  $('#diameter').textContent = 'At '+d.temp+' °C the simulated fibre conducts at '+c.model+
+    ' m/s. An approximate rule from cat nerves [16] gives '+c.reference+
+    ' m/s for the same diameter. Neither comparison tests the temperature where a damaged fibre fails.'
+  $('#accuracy').textContent = speedSummary(checks,DEFAULTS)
+}).catch(() => { $('#magnitude').textContent = 'The speed checks could not be loaded.' })
+// source.zip exists only when run.sh serves the page.
+fetch('source.zip',{method:'HEAD'}).then(r => { $('#source').hidden = !r.ok }).catch(() => {})

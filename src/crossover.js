@@ -46,6 +46,30 @@ export function paired(rows, variant) {
   return {n,short,long,flips}
 }
 
+const wins = (a, b) => a.gain > b.gain && !(a.where === 'above' && b.where === 'above')
+// Share of matched sets won by each of the two repairs at each length of the main study.
+export function flip({ summary, rows }) {
+  return summary.map(({ bare }, i) => {
+    const cases = rows.map(r => r.cases[i]).filter(c => c.myelin !== null)
+    const share = f => cases.filter(f).length / cases.length
+    return { bare, n: cases.length, layers: share(c => wins(c.layers, c.cover)), cover: share(c => wins(c.cover, c.layers)) }
+  })
+}
+
+// Other fibres (results/general.json): how often restoring layers beat covering the ends, by length.
+export function general({ settings, rows }) {
+  return Object.fromEntries(Object.entries(settings).map(([name, { lengths }]) => {
+    const cells = lengths.map((bare, i) => {
+      const cases = rows.map(r => r.cases[name][i]).filter(c => valid(c) && measured(c.layers) && measured(c.cover))
+      const share = cases.length ? cases.filter(c => wins(c.layers, c.cover)).length / cases.length : null
+      const verdict = cases.length < 20 ? 'too few' : share >= .9 ? 'holds' : share <= .1 ? 'against' : 'uncertain'
+      return { bare, n: cases.length, share, verdict }
+    })
+    const from = cells.findIndex(c => c.verdict === 'holds')
+    return [name, { cells, switches: from >= 0 && cells.slice(from).some(c => c.verdict === 'against') }]
+  }))
+}
+
 export function plot(canvas, points, selected, focus, scale = 1) {
   const w = canvas.clientWidth, h = canvas.clientHeight
   canvas.width = w*scale
@@ -96,4 +120,28 @@ export function plot(canvas, points, selected, focus, scale = 1) {
     }
   }
   return points.map(x)
+}
+
+// Post hoc check against selection effects. Keep a draw only if both ends of
+// the specified scan matched. The myelin fraction was re-solved at each end.
+export function endpoints({settings,rows}) {
+  return Object.entries(settings).map(([name,{lengths}]) => {
+    const sample = paired(rows.map(r => ({cases:r.cases[name]})))
+    return {name,from:lengths[0],to:lengths.at(-1),excluded:rows.length-sample.n,...sample}
+  })
+}
+
+// The subsets for one and two stretches need not contain the same draws.
+export function sharedCentral({rows}) {
+  let n = 0, single = 0, double = 0
+  for (const {cases} of rows) {
+    const one = paired([{cases:cases.central}])
+    const two = paired([{cases:cases.centralTwo}])
+    if (one.n && two.n) {
+      n++
+      single += one.flips
+      double += two.flips
+    }
+  }
+  return {n,single,double}
 }

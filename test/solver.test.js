@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { examples } from '../src/text.js'
-import { outcome, blockTemp, blockSearch, speed } from '../src/fibre.js'
+import { readFileSync } from 'node:fs'
+import { examples, speedSummary } from '../src/text.js'
+import { outcome, blockTemp, blockSearch, speed, DEFAULTS } from '../src/fibre.js'
 
 const edge = examples['On the edge']
 test('healthy and edge signals', () => {
@@ -15,7 +16,7 @@ function block(opts) {
   return b.t
 }
 test('calibrated examples, layer loss and Kv1', () => {
-  for (const [name,bare] of [['On the edge',10],['Thin myelin',0],['Uncovered ends',30]]) {
+  for (const [name,bare] of [['On the edge',10],['Thin myelin',0],['Barely pulled back',5],['Pulled back a lot',30]]) {
     const o = examples[name]
     assert.equal(o.bare,bare)
     const t = block(o)
@@ -34,10 +35,49 @@ test('search stops at the first loss, even if the signal comes back when hotter'
   assert.equal(find(() => 'lost').where, 'below')
   assert.equal(find(t => t > 50 ? 'unstarted' : 'passed').where, 'above')
 })
-test('speed grows with fibre size and stays near the reference', () => {
-  // m/s at 36 °C, from another implementation of the same model (see DISCLOSURES.md); results/checks.json has all nine sizes
-  for (const [fibre,ref] of [[5.7,23],[10,50.5],[16,84.3]]) {
-    const v = speed({fibre,temp:36,split:1})
-    assert.ok(Math.abs(v/ref-1) < .1, fibre+' um: '+v)
+test('the settings behind every result meet the 10% speed mark, and the quoted gap is theirs', () => {
+  const read = f => readFileSync(new URL('../'+f,import.meta.url),'utf8')
+  const checks = JSON.parse(read('results/checks.json')), used = {dt:DEFAULTS.dt,split:DEFAULTS.split}
+  assert.deepEqual(checks.settings,used)
+  for (const file of ['study','extension','general']) {
+    const {dt,split} = JSON.parse(read('results/'+file+'.json'))
+    assert.deepEqual({dt,split},used,file)
+  }
+  // m/s at 36 °C, from another implementation of the same model (see DISCLOSURES.md)
+  const gaps = checks.speeds.map(({fibre,other}) => Math.abs(speed({fibre,temp:36})/other-1)*100)
+  assert.equal(gaps.length,9)
+  const worst = Math.max(...gaps)
+  assert.ok(worst < 10, 'worst gap '+worst)
+  assert.ok(Math.abs(worst-checks.worstSpeedGapPercent.used) < .02)
+  const quote = 'at most '+worst.toFixed(1)+'% slower'
+  for (const file of ['README.md','SUBMISSION.md']) assert.ok(read(file).includes(quote),file+' must say "'+quote+'"')
+  assert.ok(speedSummary(checks,DEFAULTS).includes(quote))
+  assert.match(speedSummary(checks,{...DEFAULTS,dt:.005}), /different solver settings/)
+  const oldGaps = checks.speeds.map(({fibre,other}) => (1-speed({fibre,temp:36,dt:.005})/other)*100)
+  assert.ok(Math.min(...oldGaps)>10)
+  assert.equal(Math.max(...oldGaps).toFixed(1),checks.worstSpeedGapPercent.used5us.toFixed(1))
+})
+
+test('external magnitudes compare live healthy-fibre speeds against the stated literature values', () => {
+  const read = f => readFileSync(new URL('../'+f,import.meta.url),'utf8')
+  const {external:{temperature:t,diameter:d},speeds} = JSON.parse(read('results/checks.json'))
+  function compare(saved,model,ref) {
+    assert.equal(saved.model,+model.toFixed(2))
+    assert.equal(saved.reference,ref)
+    assert.equal(saved.difference,+(model-ref).toFixed(2))
+    assert.equal(saved.percent,+(100*(model/ref-1)).toFixed(2))
+  }
+  assert.deepEqual([t.low,t.high,t.fibre],[29,37,DEFAULTS.fibre])
+  compare(t,(speed({temp:t.high})-speed({temp:t.low}))/(t.high-t.low),1.5)
+  assert.equal(d.temp,37)
+  assert.equal(d.factor,6)
+  assert.deepEqual(d.cases.map(c=>c.fibre),speeds.map(c=>c.fibre))
+  for (const entry of d.cases) {
+    compare(entry,speed({fibre:entry.fibre,temp:d.temp}),+(entry.fibre*d.factor).toFixed(2))
+  }
+  for (const file of ['README.md','SUBMISSION.md']) {
+    const text = read(file)
+    for (const value of [t.model+' m/s',t.reference+' m/s',Math.abs(t.percent).toFixed(1)+'% lower'])
+      assert.ok(text.includes(value),file+' must report '+value)
   }
 })

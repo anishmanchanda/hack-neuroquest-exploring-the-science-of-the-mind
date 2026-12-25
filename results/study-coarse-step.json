@@ -1,0 +1,223 @@
+{
+ "note": "Summaries from the runs at a 0.005 ms time step, replaced on 25 Dec 2026 by runs at 0.00125 ms. Kept for comparison.",
+ "dt": 0.005,
+ "split": 6,
+ "summary": [
+  {
+   "bare": 5,
+   "reachable": 300,
+   "notReachable": 0,
+   "layersLeftPercent": {
+    "p5": 0.967,
+    "median": 2.003,
+    "p95": 4.77
+   },
+   "gains": {
+    "base": {
+     "p5": -0.008,
+     "median": -0.008,
+     "p95": 0.008,
+     "atLeast": 0
+    },
+    "layers": {
+     "p5": 6.273,
+     "median": 15.211,
+     "p95": 22.5,
+     "atLeast": 54
+    },
+    "double": {
+     "p5": 3.117,
+     "median": 7.523,
+     "p95": 17.32,
+     "atLeast": 4
+    },
+    "cover": {
+     "p5": 2.992,
+     "median": 5.57,
+     "p95": 13.336,
+     "atLeast": 5
+    },
+    "kv1": {
+     "p5": 0.008,
+     "median": 0.164,
+     "p95": 1.32,
+     "atLeast": 0
+    },
+    "sodium": {
+     "p5": 3.398,
+     "median": 5.336,
+     "p95": 11.664,
+     "atLeast": 6
+    }
+   },
+   "odd": 2,
+   "ties_C": 3,
+   "claims": {
+    "A_doubleBeatsKv1": 0.993,
+    "B_coverBeatsKv1": 0.987,
+    "C_layersBeatCover": 0.947,
+    "D_kv1AtLeast1": 0.06
+   }
+  },
+  {
+   "bare": 15,
+   "reachable": 290,
+   "notReachable": 10,
+   "layersLeftPercent": {
+    "p5": 1.132,
+    "median": 2.779,
+    "p95": 11.84
+   },
+   "gains": {
+    "base": {
+     "p5": -0.008,
+     "median": -0.008,
+     "p95": 0.008,
+     "atLeast": 0
+    },
+    "layers": {
+     "p5": 1.727,
+     "median": 7.258,
+     "p95": 17.43,
+     "atLeast": 3
+    },
+    "double": {
+     "p5": 0.93,
+     "median": 3.742,
+     "p95": 10.07,
+     "atLeast": 3
+    },
+    "cover": {
+     "p5": 5.961,
+     "median": 11.18,
+     "p95": 20.305,
+     "atLeast": 29
+    },
+    "kv1": {
+     "p5": 0.039,
+     "median": 0.445,
+     "p95": 2.852,
+     "atLeast": 0
+    },
+    "sodium": {
+     "p5": 2.914,
+     "median": 4.367,
+     "p95": 9.055,
+     "atLeast": 5
+    }
+   },
+   "odd": 0,
+   "ties_C": 3,
+   "claims": {
+    "A_doubleBeatsKv1": 0.959,
+    "B_coverBeatsKv1": 0.993,
+    "C_layersBeatCover": 0.262,
+    "D_kv1AtLeast1": 0.279
+   }
+  },
+  {
+   "bare": 30,
+   "reachable": 201,
+   "notReachable": 99,
+   "layersLeftPercent": {
+    "p5": 1.434,
+    "median": 4.741,
+    "p95": 33.98
+   },
+   "gains": {
+    "base": {
+     "p5": -0.008,
+     "median": 0.008,
+     "p95": 0.008,
+     "atLeast": 0
+    },
+    "layers": {
+     "p5": 0.273,
+     "median": 3.117,
+     "p95": 10.102,
+     "atLeast": 3
+    },
+    "double": {
+     "p5": 0.242,
+     "median": 1.617,
+     "p95": 5.43,
+     "atLeast": 1
+    },
+    "cover": {
+     "p5": 10.664,
+     "median": 18.43,
+     "p95": 22.5,
+     "atLeast": 85
+    },
+    "kv1": {
+     "p5": 0.055,
+     "median": 0.508,
+     "p95": 3.305,
+     "atLeast": 0
+    },
+    "sodium": {
+     "p5": 2.492,
+     "median": 3.523,
+     "p95": 7.086,
+     "atLeast": 6
+    }
+   },
+   "odd": 0,
+   "ties_C": 3,
+   "claims": {
+    "A_doubleBeatsKv1": 0.761,
+    "B_coverBeatsKv1": 0.99,
+    "C_layersBeatCover": 0.01,
+    "D_kv1AtLeast1": 0.294
+   }
+  }
+ ],
+ "crossover": [
+  10,
+  12
+ ],
+ "paired": {
+  "original": {
+   "n": 28,
+   "short": 28,
+   "long": 28,
+   "flips": 28
+  },
+  "thin": {
+   "n": 14,
+   "short": 14,
+   "long": 9,
+   "flips": 9
+  },
+  "sodium": {
+   "n": 38,
+   "short": 38,
+   "long": 30,
+   "flips": 30
+  },
+  "consecutive": {
+   "n": 2,
+   "short": 2,
+   "long": 2,
+   "flips": 2
+  },
+  "seal": {
+   "n": 33,
+   "short": 33,
+   "long": 32,
+   "flips": 32
+  },
+  "shield": {
+   "n": 33,
+   "short": 33,
+   "long": 32,
+   "flips": 32
+  },
+  "both": {
+   "n": 35,
+   "short": 35,
+   "long": 34,
+   "flips": 34
+  }
+ }
+}

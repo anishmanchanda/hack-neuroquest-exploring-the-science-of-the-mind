@@ -1,6 +1,6 @@
 # The uncertainty study: rules and history
 
-The rules below were written on 25 December 2026, before the study was run. The two corrections were added later, as dated.
+The rules below were written on 25 December 2026, before the study was run. The three corrections were added later, as dated.
 
 **Question.** Take a fibre that loses its signal at 37.5 °C, just above body temperature. Which full repair buys the most heat margin, and does the order survive not knowing the true parameters?
 
@@ -36,7 +36,7 @@ No verdict changed. The first run's summary is in [`results/study-first-run.json
 | 30 µm | C | 1.0% (against) | 1.0% (against) |
 | 30 µm | D | 30.0% (uncertain) | 29.4% (uncertain) |
 
-In the corrected run, two sets at 5 µm still started above 37.5 °C (by 0.5 and 2.7 °C). They are included.
+In that run, two sets at 5 µm still started above 37.5 °C (by 0.5 and 2.7 °C). They are included.
 
 ## Exploratory follow-up after the main results
 
@@ -56,3 +56,58 @@ See [raw follow-up cases](../results/extension.json) and [summary code](../src/c
 ### Comparison with experiment
 
 Run `node bench/blockade.mjs` to regenerate [the comparison](../results/blockade.json). Bostock, Sears & Sherratt (1981), doi:10.1113/jphysiol.1981.sp013666, reported a rise in block temperature in most demyelinated rat fibres. We operationalized “most” as more than half, counting a rise only above our 0.02 °C search tolerance. For each original length compare the Kv1-free threshold to the same draw’s actual baseline, excluding unmatched or censored pairs. Repeat for the three exposed checks on both grids. Search tolerance is distinct from discretization error. The direction was already known when we chose this check. Individual measurements and a matched drug protocol are unavailable here, so no experimental effect size or error estimate is claimed.
+
+## Third correction: a finer time step (25 Dec 2026)
+
+A review found that the study had used a 0.005 ms time step, where signals are up to 15.4% slower than the reference. That misses our 10% pass mark. We had wrongly quoted 10 to 11%, a figure measured at 0.0025 ms. We chose 0.00125 ms because it meets the mark at all nine fibre sizes, made it the default for the page and every script, and reran everything. Draws, seed, ranges, repairs, claims and thresholds are unchanged. The earlier results had been seen. Their summaries are in [`results/study-coarse-step.json`](../results/study-coarse-step.json).
+
+No verdict changed:
+
+| Uncovered | Claim | At 0.005 ms | At 0.00125 ms |
+|---|---|---|---|
+| 5 µm | A | 99.3% (holds) | 99.3% (holds) |
+| 5 µm | B | 98.7% (holds) | 98.7% (holds) |
+| 5 µm | C | 94.7% (holds) | 94.7% (holds) |
+| 5 µm | D | 6.0% (against) | 6.0% (against) |
+| 15 µm | A | 95.9% (holds) | 95.5% (holds) |
+| 15 µm | B | 99.3% (holds) | 99.3% (holds) |
+| 15 µm | C | 26.2% (uncertain) | 24.7% (uncertain) |
+| 15 µm | D | 27.9% (uncertain) | 28.4% (uncertain) |
+| 30 µm | A | 76.1% (uncertain) | 75.2% (uncertain) |
+| 30 µm | B | 99.0% (holds) | 99.0% (holds) |
+| 30 µm | C | 1.0% (against) | 1.0% (against) |
+| 30 µm | D | 29.4% (uncertain) | 30.1% (uncertain) |
+
+Sets matched went from 300, 290 and 201 to 300, 292 and 206. The crossing of the medians stayed between 10 and 12 µm. The same two odd sets at 5 µm now lose the signal below 37.5 °C (by 0.3 and 2.5 °C) and get it back as they warm. They are still included.
+
+## Central-sized fibre and two damaged stretches
+
+Rules written before running `node bench/general.mjs`, after seeing the earlier follow-up in which few cases matched. Damage of 30 µm is too much for a short or doubly damaged fibre, so here the uncovered length is scanned from 2 µm up.
+
+- Three settings: the limb fibre with two consecutive damaged stretches; a central-sized fibre with one; the same with two. The central-sized fibre is 2 µm across with a 1.5 µm axon, 1 µm node, 200 µm internodes, 10 µm juxtaparanodes and 23 layers. These are our own round numbers, and its channels are still the peripheral ones.
+- First 60 draws of the main study, with fibre size replaced in the central settings. Layers are solved again at each length so the signal is lost at 37.5 °C. The same matching rule and comparison as claim C apply: restoring all layers beats covering the ends.
+- At each length report the share and the number matched. With fewer than 20 matched, call it "too few". Otherwise 90% or more holds, 10% or less is against, and the rest is uncertain. The switch "appears" if the share holds at one length and is against at a longer one.
+
+**Result.** The switch appears with two stretches in both fibre sizes. It does not appear with one stretch in the central-sized fibre, where the share falls from 100% at 2 µm to 63% at 30 µm and only 26 to 32 of 60 sets matched. The numbers are in the README and [`results/general.json`](../results/general.json).
+
+## Paired endpoints
+
+Exploratory after seeing the scan. To check whether a switch could arise from different draws matching at each length, keep only draws usable at both the shortest and longest tested lengths for each geometry. Use the follow-up rule above, including the 0.1 °C baseline window and strict wins. Re-solve the remaining myelin at each length. This pairs the parameters, not the amount of myelin remaining. The page computes these counts with `paired`, `endpoints` and `sharedCentral` in [crossover.js](../src/crossover.js). The saved draws require no new fitting.
+
+| Geometry | Exposed length (µm) | Matched at both | Excluded | Switched |
+|---|---|---|---|---|
+| Main limb, one stretch | 5 → 30 | 204 | 96 | 201 |
+| Limb, two stretches | 2 → 20 | 19 | 41 | 19 |
+| Central-sized, one stretch | 2 → 30 | 24 | 36 | 12 |
+| Central-sized, two stretches | 2 → 30 | 40 | 20 | 40 |
+
+The limb two-stretch endpoint has fewer than 20 pairs. Intersecting the two central-sized groups leaves only 7 of the original 60 draws. Of those, 0 switched with one stretch and 7 with two. Both checks have too few pairs to draw a conclusion. The geometry is a sensitivity test. Channel kinetics and the stimulation model still come from peripheral nerve.
+
+## External scale checks
+
+These comparisons were added after the simulation results were known. No model parameters, pass marks or study verdicts were changed. Run `node bench/check.mjs` and inspect `external` in [checks.json](../results/checks.json). The code computes signed differences and 100 × (model / reference − 1) before rounding.
+
+- Halar, DeLisa & Soine (1983), *Nerve conduction studies in upper extremities: skin temperature corrections*, Arch Phys Med Rehabil 64:412–416. Compare their median motor temperature coefficient of 1.5 m/s per °C with the existing prediction for the healthy 10 µm fibre. The secant slope (speed at 37 °C minus speed at 29 °C) / 8 is 1.34 m/s per °C, 10.5% lower. An externally measured skin temperature can differ from the temperature inside the nerve. A motor response also samples a population of fibres.
+- Hursh (1939), *Conduction velocity and diameter of nerve fibers*, Am J Physiol 127:131–139, doi:10.1152/ajplegacy.1939.127.1.131. Compare all nine healthy limb sizes at 37 °C to the empirical approximation v (m/s) ≈ 6 × outer diameter (µm) for myelinated cat fibres. Speeds are 17.4–36.8% lower. The rule is an approximate scale across species, not a second implementation of the equations.
+
+These published summary values are reference inputs. There are no individual recordings here. Neither comparison provides a measured block temperature or potassium-blockade shift. Matching a baseline to 37.5 °C cannot independently validate it.

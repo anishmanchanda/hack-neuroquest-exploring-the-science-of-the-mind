@@ -2,14 +2,14 @@
 // Only the direction in a majority of fibres is documented here. Do not
 // substitute a simulated magnitude or a drug-specific dose for a measurement.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { blockTemp } from '../src/fibre.js'
+import { blockTemp, DEFAULTS } from '../src/fibre.js'
 const results = new URL('../results/', import.meta.url)
 const { kv1 } = JSON.parse(readFileSync(new URL('checks.json', results)))
 const study = JSON.parse(readFileSync(new URL('study.json', results)))
 const round = t => +t.toFixed(3)
 const observed = 'Block temperature rose in most demyelinated rat fibres.'
 const majority = (positive, total) => ({positive, total, agreesWithDirection: positive > total/2})
-const grids = [{split:6, dt:.005}, {split:12, dt:.00125}].map(grid => {
+const grids = [{split:DEFAULTS.split, dt:DEFAULTS.dt}, {split:12, dt:DEFAULTS.dt/2}].map(grid => {
   const cases = kv1.map(({myelin, bare}) => {
     const opts = {myelin, bare, ...grid}
     const a = blockTemp(opts), b = blockTemp({...opts, kv1:0})

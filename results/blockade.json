@@ -4,28 +4,28 @@
   "grids": [
     {
       "split": 6,
-      "dt": 0.005,
+      "dt": 0.00125,
       "cases": [
         {
           "myelin": 0.02,
           "bare": 10,
-          "baseline": 35.305,
-          "blocked": 35.789,
+          "baseline": 35.43,
+          "blocked": 35.914,
           "shift": 0.484
         },
         {
           "myelin": 0.03,
           "bare": 20,
-          "baseline": 36.039,
-          "blocked": 36.836,
-          "shift": 0.797
+          "baseline": 36.133,
+          "blocked": 36.914,
+          "shift": 0.781
         },
         {
           "myelin": 0.1,
           "bare": 40,
-          "baseline": 35.336,
-          "blocked": 36.273,
-          "shift": 0.938
+          "baseline": 35.367,
+          "blocked": 36.289,
+          "shift": 0.922
         }
       ],
       "positive": 3,
@@ -34,27 +34,27 @@
     },
     {
       "split": 12,
-      "dt": 0.00125,
+      "dt": 0.000625,
       "cases": [
         {
           "myelin": 0.02,
           "bare": 10,
-          "baseline": 35.195,
-          "blocked": 35.711,
+          "baseline": 35.211,
+          "blocked": 35.727,
           "shift": 0.516
         },
         {
           "myelin": 0.03,
           "bare": 20,
-          "baseline": 35.867,
-          "blocked": 36.68,
+          "baseline": 35.883,
+          "blocked": 36.695,
           "shift": 0.813
         },
         {
           "myelin": 0.1,
           "bare": 40,
-          "baseline": 35.07,
-          "blocked": 36.023,
+          "baseline": 35.086,
+          "blocked": 36.039,
           "shift": 0.953
         }
       ],
@@ -67,22 +67,22 @@
     {
       "bare": 5,
       "excluded": 0,
-      "positive": 259,
+      "positive": 266,
       "total": 300,
       "agreesWithDirection": true
     },
     {
       "bare": 15,
-      "excluded": 10,
-      "positive": 289,
-      "total": 290,
+      "excluded": 8,
+      "positive": 287,
+      "total": 292,
       "agreesWithDirection": true
     },
     {
       "bare": 30,
-      "excluded": 99,
-      "positive": 200,
-      "total": 201,
+      "excluded": 94,
+      "positive": 204,
+      "total": 206,
       "agreesWithDirection": true
     }
   ]

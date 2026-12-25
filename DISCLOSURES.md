@@ -6,7 +6,7 @@
 
 **Earlier work.** None. Everything was written for this event, starting on 25 December 2026.
 
-**Libraries.** None. Tests use Node's built-in test runner.
+**Libraries.** None in the product. Tests use Node's built-in test runner.
 
 **The nerve model.** Written from scratch in JavaScript from published equations and numbers:
 - Fibre shape, node channels and membrane properties: McIntyre, Richardson & Grill (2002), read from [ModelDB 3810](https://modeldb.science/3810).
@@ -19,4 +19,10 @@
 
 **Licence.** MIT, see `LICENSE`.
 
-**Review follow-up.** OpenAI Codex added the exploratory simulations, figure, directional comparison with published findings, tests and silent walkthrough. The walkthrough uses the project’s drawing code with @napi-rs/canvas and FFmpeg. Local interface checks used happy-dom and @napi-rs/canvas. These tools are unnecessary to run the page or test suite. No new experimental dataset was obtained.
+**Review follow-up.** OpenAI Codex added the first exploratory simulations, figure and directional comparison with published findings. Claude then found a time step that met the speed mark, reran every study at it, added the central-sized fibre and two-stretch study, and rebuilt the page opening, tests and video.
+
+**Video.** `docs/demo.mp4` is a recording of the live page made with `tools/record.py` (PyQt6-WebEngine and FFmpeg). The narration is a synthetic voice, "slt" from Flite (Carnegie Mellon University). None of these tools is needed to run the page or tests.
+
+**Central-sized fibre.** Its sizes are our own round numbers, not measurements, and its channels come from the limb-nerve model.
+
+**Latest review.** OpenAI Codex updated the interface, classroom exercise and tests, checked paired simulation results and added comparisons with published summary values from Halar et al. (1983) and Hursh (1939). The bibliography and calculations are in [the study notes](docs/STUDY.md#external-scale-checks). No individual recordings were used. The narrated video and screenshots show the preceding layout.

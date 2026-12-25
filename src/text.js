@@ -1,8 +1,9 @@
 export const examples = {
-  'On the edge': { myelin: .0249, bare: 10 },
-  Healthy: { myelin: 1, bare: 0 },
-  'Thin myelin': { myelin: .0166, bare: 0 },
-  'Uncovered ends': { myelin: .168, bare: 30 }
+  'On the edge': { myelin: .0245, bare: 10 },
+  'Barely pulled back': { myelin: .0211, bare: 5 },
+  'Pulled back a lot': { myelin: .118, bare: 30 },
+  'Thin myelin': { myelin: .016, bare: 0 },
+  Healthy: { myelin: 1, bare: 0 }
 }
 
 export const repairs = {
@@ -22,6 +23,18 @@ export function repair(o, key) {
 }
 
 export const degrees = t => t.toFixed(1) + ' °C'
+
+export function speedSummary({settings, worstSpeedGapPercent, accuracy}, solver) {
+  if (settings.dt !== solver.dt || settings.split !== solver.split)
+    return 'The saved checks use different solver settings. Recompute them before quoting a speed gap.'
+  const gap = worstSpeedGapPercent.used
+  const change = Math.max(...accuracy.map(a => Math.abs(a.used-a['split12,dt/2'])))
+  return 'Against another implementation [14], signals travel at most '+gap.toFixed(1)+
+    '% slower across the tested diameters. This '+(gap<=10 ? 'meets' : 'misses')+
+    ' the 10% mark at the study settings ('+settings.dt+' ms time step, '+settings.split+
+    ' subdivisions). The earlier time step missed it. Finer settings move block temperatures by up to '+
+    change.toFixed(1)+' °C.'
+}
 export function threshold(b) {
   if (!b) return 'Calculating…'
   if (b.where === 'unstarted') return 'No clear block'

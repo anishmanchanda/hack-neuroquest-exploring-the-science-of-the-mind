@@ -5,6 +5,9 @@
 // fibre diameter: axon, node, internode length, FLUT length, myelin layers
 export const FIBRES = {
   2: [1.3, 1, 200, 32, 20], // hypothetical thin geometry for the sensitivity study only
+  // Our own central-sized geometry (last number: outer diameter). No Schwann-cell sheath data: thinner
+  // myelin for its axon, short internode, short juxtaparanode. Channel kinetics are still peripheral.
+  central: [1.5, 1, 200, 10, 23, 2],
   5.7: [3.4, 1.9, 500, 35, 80], 7.3: [4.6, 2.4, 750, 38, 100], 8.7: [5.8, 2.8, 1000, 40, 110],
   10: [6.9, 3.3, 1150, 46, 120], 11.5: [8.1, 3.7, 1250, 50, 130], 12.8: [9.2, 4.2, 1350, 54, 135],
   14: [10.4, 4.7, 1400, 56, 140], 15: [11.5, 5, 1450, 58, 145], 16: [12.7, 5.5, 1500, 60, 150],
@@ -22,7 +25,7 @@ export const DEFAULTS = {
   q10m: 2.2, q10h: 2.9, q10s: 3, q10k: 3,      // speed-up of gating per 10 degrees
   q10g: 1,                                     // increase of maximum conductance per 10 degrees
   rho: 0.7,                                    // resistance of the fluid inside and under the myelin, MOhm um
-  dt: 0.005, split: 6, tstop: 0,               // time step; pieces each section is cut into (1 is the published mesh)
+  dt: 0.00125, split: 6, tstop: 0,               // time step; pieces each section is cut into (1 is the published mesh)
 };
 const lin = (x, s) => Math.abs(x / s) < 1e-6 ? s : x / (1 - Math.exp(-x / s));
 
@@ -37,23 +40,31 @@ export function rates(v) {
     a1: 0.347e-6 * Math.exp(-(v + 5) / 7.28), b1: 0.0124 / (1 + Math.exp(-(v + 5 + 61.1) / 2.76)),
   };
 }
-// Rates tabulated every 0.1 mV: about ten times faster, linear interpolation.
-const LO = -130, STEP = 0.1, N = 2401, KEYS = ['am', 'bm', 'ah', 'bh', 'ap', 'bp', 'as', 'bs', 'an', 'bn', 'a1', 'b1'];
-const TAB = Object.fromEntries(KEYS.map(k => [k, new Float64Array(N)]));
-for (let i = 0; i < N; i++) { const r = rates(LO + i * STEP); for (const k of KEYS) TAB[k][i] = r[k]; }
+// Gates are tabulated every 0.1 mV as (steady value, decay over one step) and interpolated linearly.
+const LO = -130, STEP = 0.1, N = 2401;
+const RATES = Array.from({ length: N }, (_, i) => rates(LO + i * STEP));
+const GATES = [['am', 'bm'], ['ah', 'bh'], ['ap', 'bp'], ['as', 'bs'], ['an', 'bn'], ['a1', 'b1'], ['a1', 'b1']], W = 2 * GATES.length;
+function gateTable(dt, speeds) { // speeds: temperature factor of each gate
+  const T = new Float64Array(N * W);
+  for (let i = 0; i < N; i++) for (let g = 0; g < GATES.length; g++) {
+    const a = RATES[i][GATES[g][0]], s = a + RATES[i][GATES[g][1]];
+    T[i * W + 2 * g] = a / s; T[i * W + 2 * g + 1] = Math.exp(-dt * speeds[g] * s);
+  }
+  return T;
+}
 
 export function build(opts) {
   const p = { ...DEFAULTS, ...opts };
-  const [axon, node, delta, flut, layers] = FIBRES[p.fibre];
+  const [axon, node, delta, flut, layers, outer = p.fibre] = FIBRES[p.fibre];
   const inter = (delta - 1 - 6 - 2 * flut) / 6;
   const whole = [['mysa', 3, node, .002, .001], ['flut', flut, axon, .004, .0001],
     ...Array(6).fill(['stin', inter, axon, .004, .0001]), ['flut', flut, axon, .004, .0001], ['mysa', 3, node, .002, .001]];
   // Damaged internodes are cut where the myelin now starts, so the uncovered length can take any value.
-  p.bare = Math.min(p.bare, 3 + flut); // the two end sections of the internode
+  p.bare = Math.min(p.bare, 3 + flut + inter); // at most the end sections and the first stretch after them
   const cut = list => { let b = p.bare; return list.flatMap(q => {
     const [kind, L, ...rest] = q; if (b <= 0) return [q];
     const out = b >= L ? [[kind, L, ...rest, true]] : [[kind, b, ...rest, true], [kind, L - b, ...rest]]; b -= L; return out; }); };
-  const front = cut(whole.slice(0, 2)), hurt = [...front, ...whole.slice(2, 8), ...front.slice().reverse()];
+  const front = cut(whole.slice(0, 3)), hurt = [...front, ...whole.slice(3, 7), ...front.slice().reverse()];
   const isHit = i => i >= p.damagedAt && i < p.damagedAt + p.damagedCount;
   const c = [];
   for (let i = 0; i < p.nodes; i++) {
@@ -64,7 +75,7 @@ export function build(opts) {
   if (p.split > 1) c.splice(0, c.length, ...c.flatMap(q => q.kind === 'node' ? [q] : Array.from({ length: p.split }, () => ({ ...q, L: q.L / p.split }))));
   let x = 0;
   for (const q of c) {
-    const area = Math.PI * q.d * q.L * 1e-8, sheath = Math.PI * p.fibre * q.L * 1e-8; // cm2
+    const area = Math.PI * q.d * q.L * 1e-8, sheath = Math.PI * outer * q.L * 1e-8; // cm2
     q.x = x + q.L / 2; x += q.L;
     q.area = area; q.cm = 2e3 * area; // nF
     q.hit = q.inter >= 0 && isHit(q.inter); q.open = q.kind === 'node' || q.bare; // open: no myelin above it
@@ -120,33 +131,37 @@ export function run(opts = {}, record = 0) {
   const arrive = new Float64Array(p.nodes).fill(NaN), peak = new Float64Array(p.nodes).fill(-80);
   const tstop = p.tstop || 25, frames = [], X = new Float64Array(n), Y = new Float64Array(n);
   const A1 = new Float64Array(n), B1 = new Float64Array(n), C1 = new Float64Array(n), D1 = new Float64Array(n);
+  const T = gateTable(dt, [qm, qh, qm, qs, qk, qk, qk * .016]);
+  // Flat copies of what the inner loop needs.
+  const cmdt = Float64Array.from(c, q => q.cm / dt), cy = Float64Array.from(c, q => q.cmy / dt), gy = Float64Array.from(c, q => q.gmy);
+  const open = Uint8Array.from(c, q => q.open ? 1 : 0), isNode = Uint8Array.from(node, Number), hasK = Uint8Array.from(gk1, z => z ? 1 : 0), hasNa = Uint8Array.from(gna, z => z ? 1 : 0);
+  const gks = Float64Array.from(c, (q, i) => node[i] ? .08 * p.kNode * q.area * G : 0), gle = Float64Array.from(gl, (z, i) => z * el[i]);
+  const liveAt = Int32Array.from(live.flatMap((z, i) => z ? [i] : [])), { m, h, q: P, s: K, n: O, a: Aa, b: Ab } = S;
   let t = 0, step = 0, last = nodeAt[p.nodes - 3], quiet = 0;
   for (; t < tstop; step++) {
     if (record && step % record === 0) frames.push({ t, v: Float32Array.from(v, (z, i) => z - u[i]) });
     // gates (exponential Euler), half a step offset from the voltages
-    for (let i = 0; i < n; i++) if (live[i]) {
-      let z = (v[i] - u[i] - LO) / STEP; z = z < 0 ? 0 : z > N - 2 ? N - 2 : z; const k = z | 0, w = z - k;
-      const T = K => K[k] + w * (K[k + 1] - K[k]);
-      const go = (y, a, b, q) => { const s = a + b; return a / s + (y - a / s) * Math.exp(-dt * q * s); };
-      S.m[i] = go(S.m[i], T(TAB.am), T(TAB.bm), qm); S.h[i] = go(S.h[i], T(TAB.ah), T(TAB.bh), qh);
-      if (node[i]) { S.q[i] = go(S.q[i], T(TAB.ap), T(TAB.bp), qm); S.s[i] = go(S.s[i], T(TAB.as), T(TAB.bs), qs); }
-      else if (gk1[i]) {
-        const a = T(TAB.a1), b = T(TAB.b1);
-        S.n[i] = go(S.n[i], T(TAB.an), T(TAB.bn), qk); S.a[i] = go(S.a[i], a, b, qk); S.b[i] = go(S.b[i], a, b, qk * .016);
-      }
+    for (let j = 0; j < liveAt.length; j++) {
+      const i = liveAt[j];
+      let z = (v[i] - u[i] - LO) / STEP; z = z < 0 ? 0 : z > N - 2 ? N - 2 : z;
+      const k = z | 0, w = z - k, x = 1 - w, a = k * W, b = a + W;
+      const go = (y, g) => { const e = x * T[a + g] + w * T[b + g]; return e + (y - e) * (x * T[a + g + 1] + w * T[b + g + 1]); };
+      if (hasNa[i]) { m[i] = go(m[i], 0); h[i] = go(h[i], 2); }
+      if (isNode[i]) { P[i] = go(P[i], 4); K[i] = go(K[i], 6); }
+      else if (hasK[i]) { O[i] = go(O[i], 8); Aa[i] = go(Aa[i], 10); Ab[i] = go(Ab[i], 12); }
     }
     // backward Euler for (v,u): block tridiagonal with diagonal off-diagonal blocks, solved by block elimination
     let p11 = 0, p12 = 0, p22 = 0, px = 0, py = 0;
     for (let i = 0; i < n; i++) {
-      const q = c[i], cm = q.cm / dt, L = i ? ga[i - 1] : 0, R = i < n - 1 ? ga[i] : 0, l = i ? gp[i - 1] : 0, r = i < n - 1 ? gp[i] : 0;
-      let g = gl[i], e = gl[i] * el[i];
-      if (gna[i]) { const z = gna[i] * S.m[i] ** 3 * S.h[i]; g += z; e += z * 50; }
-      if (node[i]) {
-        const z = gna[i] / 300 * S.q[i] ** 3, w = .08 * p.kNode * q.area * G * S.s[i]; g += z + w; e += z * 50 - w * 90;
-      } else if (gk1[i]) { const z = gk1[i] * S.n[i] ** 8 * (.18 * S.a[i] + .82 * S.b[i]); g += z; e -= z * 90; }
+      const cm = cmdt[i], L = i ? ga[i - 1] : 0, R = i < n - 1 ? ga[i] : 0, l = i ? gp[i - 1] : 0, r = i < n - 1 ? gp[i] : 0;
+      let g = gl[i], e = gle[i];
+      if (hasNa[i]) { const z = gna[i] * m[i] * m[i] * m[i] * h[i]; g += z; e += z * 50; }
+      if (isNode[i]) {
+        const z = gna[i] / 300 * P[i] * P[i] * P[i], w = gks[i] * K[i]; g += z + w; e += z * 50 - w * 90;
+      } else if (hasK[i]) { const o2 = O[i] * O[i], o4 = o2 * o2, z = gk1[i] * o4 * o4 * (.18 * Aa[i] + .82 * Ab[i]); g += z; e -= z * 90; }
       const mem = cm + g, vm = v[i] - u[i];
-      let a = mem + L + R, b = -mem, d = q.open ? 1e9 : mem + l + r + q.cmy / dt + q.gmy;
-      let fx = cm * vm + e, fy = -cm * vm - e + q.cmy / dt * u[i];
+      let a = mem + L + R, b = -mem, d = open[i] ? 1e9 : mem + l + r + cy[i] + gy[i];
+      let fx = cm * vm + e, fy = -cm * vm - e + cy[i] * u[i];
       if (i === stim && t < .1) fx += p.pulse;
       if (i) { // subtract M * inverse(previous) * M, with M = diag(L,l)
         a -= L * L * p11; b -= L * l * p12; d -= l * l * p22;

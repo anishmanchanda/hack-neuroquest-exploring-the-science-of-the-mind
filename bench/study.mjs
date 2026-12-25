@@ -1,9 +1,9 @@
-// The uncertainty study described in the README. Writes results/study.json. About 15 minutes on 4 cores.
+// The uncertainty study described in the README. Writes results/study.json. Slow: use WORKERS=6 or so.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { blockTemp, outcome } from '../src/fibre.js';
+import { blockTemp, outcome, DEFAULTS } from '../src/fibre.js';
 const SEED = 20261225, BARE = [5, 15, 30], TARGET = 37.5, HI = 60;
 const beats = (a, b) => a.gain > b.gain && !(a.where === 'above' && b.where === 'above');
 const r3 = x => +x.toFixed(3);
@@ -31,7 +31,7 @@ export function one(i, lengths = BARE, variant = {}, full = true) {
 }
 if (isMainThread && process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const DRAWS = +(process.argv[2] || 300);
-  const W = 4, rows = [], t0 = Date.now();
+  const W = +(process.env.WORKERS || 4), rows = [], t0 = Date.now();
   await Promise.all(Array.from({ length: W }, (_, w) => new Promise((ok, no) => {
     const k = new Worker(new URL(import.meta.url), { workerData: { entry: import.meta.url, w, W, DRAWS } });
     k.on('message', m => { rows.push(m); if (rows.length % 50 === 0) console.log(rows.length, Math.round((Date.now() - t0) / 1000) + 's'); }); k.on('error', no); k.on('exit', ok);
@@ -49,6 +49,6 @@ if (isMainThread && process.argv[1] && resolve(process.argv[1]) === fileURLToPat
       ties_C: good.filter(x => x.layers.where === 'above' && x.cover.where === 'above').length,
       claims: { A_doubleBeatsKv1: share(x => beats(x.double, x.kv1)), B_coverBeatsKv1: share(x => beats(x.cover, x.kv1)), C_layersBeatCover: share(x => beats(x.layers, x.cover)), D_kv1AtLeast1: share(x => x.kv1.gain >= 1) } };
   });
-  writeFileSync('results/study.json', JSON.stringify({ draws: DRAWS, seed: SEED, target: TARGET, summary, rows }) + '\n');
+  writeFileSync('results/study.json', JSON.stringify({ draws: DRAWS, seed: SEED, target: TARGET, dt: DEFAULTS.dt, split: DEFAULTS.split, summary, rows }) + '\n');
   console.log(JSON.stringify(summary, null, 1));
 } else if (!isMainThread && workerData?.entry === import.meta.url) { const { w, W, DRAWS: n } = workerData; for (let i = w; i < n; i += W) parentPort.postMessage(one(i)); }
