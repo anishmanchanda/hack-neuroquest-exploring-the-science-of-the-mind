@@ -111,3 +111,23 @@ These comparisons were added after the simulation results were known. No model p
 - Hursh (1939), *Conduction velocity and diameter of nerve fibers*, Am J Physiol 127:131–139, doi:10.1152/ajplegacy.1939.127.1.131. Compare all nine healthy limb sizes at 37 °C to the empirical approximation v (m/s) ≈ 6 × outer diameter (µm) for myelinated cat fibres. Speeds are 17.4–36.8% lower. The rule is an approximate scale across species, not a second implementation of the equations.
 
 These published summary values are reference inputs. There are no individual recordings here. Neither comparison provides a measured block temperature or potassium-blockade shift. Matching a baseline to 37.5 °C cannot independently validate it.
+
+## Thickness and pull-back, set separately
+
+Exploratory, added after all earlier results were seen. The main study solves the remaining myelin so that every fibre fails at 37.5 °C. That ties thickness to pull-back: the median left is 2.0%, 2.7% and 5.1% at 5, 15 and 30 µm. A review asked what happens when thickness is fixed instead.
+
+`node bench/thickness.mjs` takes the first 100 draws of the main study and every pairing of 5, 15 or 30 µm uncovered with 2, 5, 10, 20 or 40% of layers left. Nothing is tuned to a temperature. It compares the block temperature after restoring all layers with the block temperature after covering the ends, with the same rule as claim C: two repairs that both reach the search limit tie. It also records whether the unrepaired fibre loses the signal at the damage at 42 °C. The counts are in the README and [`results/thickness.json`](../results/thickness.json).
+
+**Result.** The switch between 5 and 30 µm appears only with 2% of the layers left (95 of 100 for layers, then 90 of 100 for covering). With 10% or more left, restoring layers never wins.
+
+## Speed check, like for like
+
+The reference code uses 20.4 mV in its sodium activation rate. Ours uses 21.4, from ModelDB 3810. `node bench/sodium.mjs` repeats the check with both. Range over the nine fibre sizes, positive when ours is faster:
+
+| Grid and time step | Our constant | Reference's constant |
+|---|---|---|
+| 6 pieces, 0.00125 ms (used here) | −9.1 to −8.5% | −13.0 to −12.4% |
+| Undivided, 0.00125 ms | +5.2 to +6.2% | +1.2 to +1.7% |
+| Undivided, 0.005 ms | −3.4 to −0.9% | −6.8 to −4.1% |
+
+So the 10% mark is met only with our constant. We did not find which time step the reference used.

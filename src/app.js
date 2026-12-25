@@ -169,7 +169,7 @@ function cards(result) {
     add(row,'b',Math.round(100*c[winner])+'%')
     const words = add(row,'div')
     add(words,'strong',winner==='layers' ? 'Restoring layers wins' : 'Covering ends wins')
-    add(words,'small','Across '+c.n+' matched simulations')
+    add(words,'small','Across '+c.n+' simulations, each thinned to fail at 37.5 °C')
     const button = add(card,'button','Try this fibre')
     button.setAttribute('aria-label','Try this fibre with '+c.bare+' µm exposed')
     button.onclick = () => {
@@ -303,6 +303,22 @@ report('extension').then(comparison).catch(() => {
   $('#finding').textContent = 'The follow-up results could not be loaded.'
   $('#structure').textContent = $('#finding').textContent
 })
+// Thickness and pull-back varied separately (bench/thickness.mjs). Bold needs a win in at least 90% of sets.
+report('thickness').then(({cells,draws}) => {
+  const table = add($('#thickness'),'table'), head = add(add(table,'thead'),'tr'), body = add(table,'tbody')
+  const lengths = [...new Set(cells.map(c => c.bare))]
+  for (const title of ['Layers left',...lengths.map(b => b+' µm uncovered')]) add(head,'th',title)
+  for (const left of new Set(cells.map(c => c.left))) {
+    const row = add(body,'tr')
+    add(row,'th',Math.round(100*left)+'%').scope = 'row'
+    for (const c of cells.filter(c => c.left===left)) {
+      const layers = c.layers>c.cover, td = add(row,'td')
+      const chip = add(td,'span',(layers ? 'Layers ' : 'Ends ')+Math.max(c.layers,c.cover)+'%','win '+(layers ? 'layers' : 'ends'))
+      if (Math.max(c.layers,c.cover)<.9*draws) chip.classList.add('unsure')
+      add(td,'small',c.lostAt42+'% lost at 42 °C unrepaired')
+    }
+  }
+}).catch(() => { $('#thickness').textContent = 'The thickness results could not be loaded.' })
 report('blockade').then(({byLength,grids}) => {
   const counts = byLength.map(r => r.positive+' of '+r.total+' at '+r.bare+' µm')
   const shifts = grids[0].cases.map(c => '+'+c.shift.toFixed(2)+' °C')
@@ -339,12 +355,10 @@ report('checks').then(checks => {
   const {temperature:t,diameter:d} = checks.external
   $('#magnitude').textContent = 'The healthy '+t.fibre+' µm fibre sped up by '+t.model+' m/s per °C from '+
     t.low+' to '+t.high+' °C. A human median nerve study reported '+t.reference+' m/s per °C of skin warming [15]. '+
-    'Our slope is '+Math.abs(t.percent).toFixed(1)+'% lower. Skin temperature and fibre temperature can differ.'
+    'Our slope is '+Math.abs(t.percent).toFixed(1)+'% lower. That study covered cooler skin, about 26 to 33 °C, and skin and fibre temperature can differ.'
   const c = d.cases.find(c=>c.fibre===t.fibre)
   $('#diameter').textContent = 'At '+d.temp+' °C the simulated fibre conducts at '+c.model+
     ' m/s. An approximate rule from cat nerves [16] gives '+c.reference+
     ' m/s for the same diameter. Neither comparison tests the temperature where a damaged fibre fails.'
-  $('#accuracy').textContent = speedSummary(checks,DEFAULTS)
+  $('#accuracy').textContent = speedSummary(checks,DEFAULTS)+' It is not like for like: that code uses a 1 mV different sodium constant. With its constant the gap is up to 13.0%, which misses the mark. On its coarser grid, with its constant and our time step, the two agree within 1.7%.'
 }).catch(() => { $('#magnitude').textContent = 'The speed checks could not be loaded.' })
-// source.zip exists only when run.sh serves the page.
-fetch('source.zip',{method:'HEAD'}).then(r => { $('#source').hidden = !r.ok }).catch(() => {})

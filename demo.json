@@ -1,0 +1,11 @@
+{"steps": [
+ {"say": "Some people with multiple sclerosis get worse when they warm up. This simulation shows one likely reason, and compares ways to protect a damaged nerve fibre.", "do": "goto", "text": "/"},
+ {"say": "Here is one damaged fibre at thirty seven degrees, normal body temperature. The signal gets past the damage.", "do": "click", "selector": "nav a[href=\"#warm\"]"},
+ {"say": "Less than one degree warmer, it dies there. Warm channels shut sooner, so each push is too short.", "do": "click", "selector": "[data-temp=\"37.8\"]"},
+ {"say": "Each repair is priced by how many more degrees the fibre can take.", "do": "click", "selector": "#preview + table th"},
+ {"say": "Here the myelin is very thin, but has barely pulled back. Restoring its layers buys the most.", "do": "click", "selector": "#examples button:nth-child(2)"},
+ {"say": "When it has pulled back a lot, the answer flips. Covering the bare ends buys more.", "do": "click", "selector": "#examples button:nth-child(3)"},
+ {"say": "But those fibres were all tuned to fail at the same temperature, so we set thickness and pull back separately. Rebuilding wins only when almost no myelin is left.", "do": "click", "selector": "#thickness tbody tr:nth-child(3) th"},
+ {"say": "We tried three hundred sets of uncertain values, and the page says when the answer is unclear. Students can predict that case before they see it.", "do": "click", "selector": "#answers button:nth-child(3)"},
+ {"say": "This is a simulation, not a patient, and it can't say whether a treatment works. The code, results and corrections are all public.", "do": "click", "selector": "text=What the model leaves out"}
+]}

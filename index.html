@@ -11,10 +11,10 @@
 <nav aria-label="Project">
 <a class="brand" href="#top"><svg viewBox="0 0 44 44" width="40" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#10554e"/><path d="M5 23h9l4-12 6 22 4-13 2 3h9" stroke="#fffdf5" stroke-linejoin="round" stroke-width="2.4" fill="none"/></svg>Half a Degree</a>
 <a href="#warm">Simulator</a><a href="#comparison">Study</a><a href="#who">Classroom</a>
-<a class="video" href="docs/demo.mp4"><svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path fill="currentColor" d="M1 1v12l11-6Z"/></svg>Watch demo</a>
+<a class="video" href="media/demo.mp4"><svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path fill="currentColor" d="M1 1v12l11-6Z"/></svg>Watch demo</a>
 </nav>
 <h1>The better repair <em>flips</em> with the damage</h1>
-<p>Heat can stop a signal in a damaged nerve. Which repair protects it better? In this simulation, it depends on how far the insulation, called myelin, has pulled back, and on how thin the rest is.</p>
+<p>Heat can stop a signal in a damaged nerve. Which repair protects it better? In this simulation, rebuilding the insulation, called myelin, wins when almost none is left and it has barely pulled back. In most other cases, covering the bare ends wins.</p>
 <div id="flip" class="flip"></div>
 <small>Simulated limb nerve fibres · Diagrams enlarged for clarity · <a href="#other">Does it hold in thinner fibres?</a></small>
 </header>
@@ -84,6 +84,13 @@
 </div>
 </div>
 <small>Dots are medians and bands the middle half of the simulated fibres. * means some gains are “at least” values.</small>
+</section>
+<section id="both">
+<h2>What if more myelin is left?</h2>
+<p>Every fibre above was thinned until it failed at 37.5 °C, so a small gap always came with almost no myelin, about 2% of its layers. Here we set the two kinds of damage separately in 100 parameter sets. Each box shows the repair that won more often.</p>
+<div id="thickness"></div>
+<p>Rebuilding the layers wins only when almost none are left. With 10% or more left, covering the ends wins more often at every length, though with a small gap most of those fibres can take 42 °C without a repair.</p>
+<small>Pale boxes: the leading repair won in under 90% of sets. The rest went to the other repair or were ties. We added this test after seeing the main results. <a href="results/thickness.json">Results</a></small>
 </section>
 <section>
 <h2>How sure is this?</h2>
@@ -170,7 +177,7 @@
 <li id="s16">Hursh JB (1939). Conduction velocity and diameter of nerve fibers. Am J Physiol 127:131–139. Approximate velocity rule for myelinated cat fibres. <a href="https://doi.org/10.1152/ajplegacy.1939.127.1.131">doi:10.1152/ajplegacy.1939.127.1.131</a></li>
 </ol>
 </details>
-<footer><a href="docs/STUDY.md">Study protocol</a> <a href="results/study.json" download>Raw simulation data</a> <a href="DISCLOSURES.md">Disclosures</a> <a id="source" href="source.zip" download hidden>Download source</a></footer>
+<footer><a href="docs/STUDY.md">Study protocol</a> <a href="results/study.json" download>Raw simulation data</a> <a href="DISCLOSURES.md">Disclosures</a> <a href="https://github.com/anishmanchanda/hack-neuroquest-exploring-the-science-of-the-mind">Source code</a></footer>
 </section>
 </main>
 </html>

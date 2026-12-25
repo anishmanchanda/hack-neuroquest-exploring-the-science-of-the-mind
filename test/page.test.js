@@ -12,7 +12,7 @@ test('every local link and anchor on the page leads somewhere, with relative pat
   const links = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1])
   const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]))
   for (const link of links) {
-    if (/^(https:|data:)/.test(link) || link==='source.zip') continue // the archive is made by run.sh
+    if (/^(https:|data:)/.test(link)) continue
     if (link[0]==='#') assert.ok(ids.has(link.slice(1)),link)
     else { assert.notEqual(link[0],'/'); assert.ok(existsSync(new URL(link,root)),link) }
   }
@@ -54,4 +54,20 @@ test('README quotes the follow-ups as saved', () => {
     const row = cells.map(c => c.bare+' µm: '+(c.verdict==='too few' ? 'too few' : Math.round(100*c.share)+'%')+' ('+c.n+')').join(', ')
     assert.ok(text.includes(row),k+': '+row)
   }
+})
+
+test('the thickness table is the saved result, and the flip needs almost no myelin', () => {
+  const {cells,draws} = json('thickness')
+  assert.equal(draws,100)
+  for (const left of [.02,.05,.1,.2,.4]) {
+    const row = cells.filter(c => c.left===left), line = '| '+Math.round(100*left)+'% | '+row.map(c => `Layers ${c.layers}, ends ${c.cover}`).join(' | ')+' |'
+    for (const file of ['README.md','SUBMISSION.md']) assert.ok(read(file).includes(line),file+': '+line)
+    assert.equal(row[0].layers>row[0].cover && row[2].cover>row[2].layers, left===.02)
+    if (left>=.1) assert.ok(row.every(c => c.layers===0 && c.cover>=80) && row[0].lostAt42<=7)
+  }
+})
+
+test('the like-for-like speed gap is quoted as saved', () => {
+  const like = json('sodium').find(r => r.constant===20.4 && r.split===6)
+  for (const file of ['README.md','SUBMISSION.md','src/app.js']) assert.ok(read(file).includes('up to '+(-like.low).toFixed(1)+'%'),file)
 })

@@ -21,8 +21,10 @@
 
 **Review follow-up.** OpenAI Codex added the first exploratory simulations, figure and directional comparison with published findings. Claude then found a time step that met the speed mark, reran every study at it, added the central-sized fibre and two-stretch study, and rebuilt the page opening, tests and video.
 
-**Video.** `docs/demo.mp4` is a recording of the live page made with `tools/record.py` (PyQt6-WebEngine and FFmpeg). The narration is a synthetic voice, "slt" from Flite (Carnegie Mellon University). None of these tools is needed to run the page or tests.
+**Video.** `media/demo.mp4` is a recording of the page in Chrome, made with Playwright and FFmpeg. The narration is a synthetic voice. None of these tools is needed to run the page or tests.
 
 **Central-sized fibre.** Its sizes are our own round numbers, not measurements, and its channels come from the limb-nerve model.
 
-**Latest review.** OpenAI Codex updated the interface, classroom exercise and tests, checked paired simulation results and added comparisons with published summary values from Halar et al. (1983) and Hursh (1939). The bibliography and calculations are in [the study notes](docs/STUDY.md#external-scale-checks). No individual recordings were used. The narrated video and screenshots show the preceding layout.
+**Latest review.** OpenAI Codex updated the interface, classroom exercise and tests, checked paired simulation results and added comparisons with published summary values from Halar et al. (1983) and Hursh (1939). The bibliography and calculations are in [the study notes](docs/STUDY.md#external-scale-checks). No individual recordings were used.
+
+**Final pass.** Claude added the test that sets thickness and pull-back separately, the like-for-like speed comparison, the slides and a new video.
