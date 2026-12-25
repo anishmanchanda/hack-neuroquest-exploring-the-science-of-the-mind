@@ -175,3 +175,71 @@ loadStudy(fetch).then(result => {
   if (result) study(result)
   else $('#study').textContent = missing
 })
+
+import {series, curves, plot, crossover, paired} from './crossover.js'
+
+function comparison(result) {
+  const points = curves(result)
+  const canvas = $('#curves'), select = $('#inspect')
+  const interval = crossover(points)
+  $('#finding').textContent = (interval
+    ? 'Restoring layers leads at short gaps. Covering the ends takes the lead between '+interval.join(' and ')+' µm in this sample. '
+    : 'There is no clear switch in the median gains. ')+
+    'We tested the first '+result.draws+' parameter sets from the larger study at '+points.length+' lengths, matching each fibre to a block near '+degrees(result.target)+'.'
+  let focus, positions
+  const buttons = {}
+  for (const p of points) add(select,'option',p.bare+' µm')
+  select.selectedIndex = points.findIndex(p => p.bare === 10)
+  for (const [key,[name,color]] of Object.entries(series)) {
+    const button = add($('#legend'),'button',name)
+    button.style.setProperty('--color',color)
+    button.onclick = () => { focus = focus===key ? null : key; render() }
+    buttons[key] = {button, value:add(button,'strong'), spread:add(button,'small')}
+  }
+  function render() {
+    const p = points[select.selectedIndex]
+    positions = plot(canvas,points,select.selectedIndex,focus,devicePixelRatio)
+    $('#matched').textContent = p.count+' of '+result.draws+' matched at '+p.bare+' µm'
+    for (const [key,{button,value,spread}] of Object.entries(buttons)) {
+      button.setAttribute('aria-pressed',key===focus)
+      const {median,low,high,bounded} = p[key]
+      value.textContent = degrees(median)+(bounded ? '*' : '')
+      spread.textContent = low.toFixed(1)+' to '+degrees(high)+(bounded ? ' · '+bounded+' lower bounds' : '')
+    }
+  }
+  select.onchange = render
+  canvas.onpointerdown = canvas.onpointermove = e => {
+    if (e.pointerType==='touch' && e.type==='pointermove') return
+    const dist = i => Math.abs(positions[i]-e.offsetX)
+    const idx = positions.reduce((best,x,i) => dist(i)<dist(best) ? i : best,0)
+    if (idx!==select.selectedIndex) { select.selectedIndex = idx; render() }
+  }
+  window.addEventListener('resize',render)
+  render()
+
+  const names = {original:'Original', thin:'Thin fibre (2 µm)', sodium:'Sodium on bare membrane',
+    consecutive:'Two damaged stretches', seal:'Added edge seal', shield:'No exposed Kv1', both:'Seal and no exposed Kv1'}
+  const table = add($('#structure'),'table')
+  const head = add(add(table,'thead'),'tr')
+  for (const title of ['Structure','Pairs','Layers win at 5 µm','Cover wins at 30 µm','Switch']) add(head,'th',title)
+  const body = add(table,'tbody')
+  for (const [k,label] of Object.entries(names)) {
+    const {n,short,long,flips} = paired(result.rows,k==='original' ? null : k)
+    const row = add(body,'tr')
+    for (const cell of [label,n,short,long,flips]) add(row,'td',cell)
+  }
+}
+async function report(file) {
+  const response = await fetch('./results/'+file+'.json')
+  if (!response.ok) throw Error(file)
+  return response.json()
+}
+report('extension').then(comparison).catch(() => {
+  $('#finding').textContent = 'The follow-up results could not be loaded.'
+  $('#structure').textContent = $('#finding').textContent
+})
+report('blockade').then(({byLength,grids}) => {
+  const counts = byLength.map(r => r.positive+' of '+r.total+' at '+r.bare+' µm')
+  const shifts = grids[0].cases.map(c => '+'+c.shift.toFixed(2)+' °C')
+  $('#experiment').textContent = 'The simulated rises exceeded that tolerance in '+counts.join(', ')+'. In the three benchmark fibres the shifts were '+shifts.join(', ')+'.'
+}).catch(() => { $('#experiment').textContent = 'The experimental comparison could not be loaded.' })

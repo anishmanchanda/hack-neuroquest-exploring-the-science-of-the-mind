@@ -1,0 +1,1 @@
+This fix round continues the existing Half a Degree project in this folder. The original solver, interface, checks and uncertainty study are the basis for the additions. No code was borrowed from .hackpilot/reuse.

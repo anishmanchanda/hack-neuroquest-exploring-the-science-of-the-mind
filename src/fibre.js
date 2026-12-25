@@ -4,6 +4,7 @@
 
 // fibre diameter: axon, node, internode length, FLUT length, myelin layers
 export const FIBRES = {
+  2: [1.3, 1, 200, 32, 20], // hypothetical thin geometry for the sensitivity study only
   5.7: [3.4, 1.9, 500, 35, 80], 7.3: [4.6, 2.4, 750, 38, 100], 8.7: [5.8, 2.8, 1000, 40, 110],
   10: [6.9, 3.3, 1150, 46, 120], 11.5: [8.1, 3.7, 1250, 50, 130], 12.8: [9.2, 4.2, 1350, 54, 135],
   14: [10.4, 4.7, 1400, 56, 140], 15: [11.5, 5, 1450, 58, 145], 16: [12.7, 5.5, 1500, 60, 150],
@@ -14,6 +15,8 @@ export const DEFAULTS = {
   myelin: 1,                                   // fraction of myelin layers left in damaged internodes
   bare: 0,                                     // um of membrane uncovered at each end of a damaged internode
   kv1: 0.3,                                    // Kv1 beside every node (juxtaparanode), S/cm2
+  sealResistance: 0,                           // extra MOhm at exposed sheath edges, independent of Kv1
+  bareKv1Scale: 1,                             // exposed Kv1 density relative to covered FLUT
   naBare: 0,                                   // sodium channels on uncovered membrane, S/cm2
   naNode: 1, kNode: 1,                         // scale on nodal channels
   q10m: 2.2, q10h: 2.9, q10s: 3, q10k: 3,      // speed-up of gating per 10 degrees
@@ -89,6 +92,13 @@ export function run(opts = {}, record = 0) {
   const node = c.map(q => q.kind === 'node'), live = c.map(q => q.kind === 'node' || q.kind === 'flut' || q.bare);
   const ga = new Float64Array(n), gp = new Float64Array(n); // to the next compartment
   for (let i = 0; i < n - 1; i++) { ga[i] = 2 / (c[i].ra + c[i + 1].ra); gp[i] = 2 / (c[i].rp + c[i + 1].rp); }
+  // A seal resists longitudinal escape from under the remaining sheath.
+  // Add it only at a bare-to-covered interface, leaving exposed channels in place.
+  if (p.sealResistance) for (let i = 0; i < n - 1; i++) {
+    const a = c[i], b = c[i + 1];
+    if ((a.bare && !b.open) || (b.bare && !a.open))
+      gp[i] = 1 / (1 / gp[i] + p.sealResistance);
+  }
   // Leak voltage chosen so that every channel-bearing patch rests at -80 mV (it is -81 to -90 mV otherwise).
   const gl = new Float64Array(n), el = new Float64Array(n), gna = new Float64Array(n), gk1 = new Float64Array(n);
   for (let i = 0; i < n; i++) {
@@ -100,7 +110,7 @@ export function run(opts = {}, record = 0) {
     } else {
       gl[i] = c[i].gpas; el[i] = -80;
       if (live[i]) {
-        gna[i] = c[i].bare ? p.naBare * A : 0; gk1[i] = c[i].kind === 'flut' ? p.kv1 * A : 0;
+        gna[i] = c[i].bare ? p.naBare * A : 0; gk1[i] = c[i].kind === 'flut' ? p.kv1 * A * (c[i].bare ? p.bareKv1Scale : 1) : 0;
         const j = gna[i] * S.m[i] ** 3 * S.h[i] * -130 + gk1[i] * S.n[i] ** 8 * S.a[i] * 10;
         el[i] = -80 + j / gl[i];
       }

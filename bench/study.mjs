@@ -1,8 +1,10 @@
 // The uncertainty study described in the README. Writes results/study.json. About 15 minutes on 4 cores.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { blockTemp, outcome } from '../src/fibre.js';
-const DRAWS = +(process.argv[2] || 300), SEED = 20261225, BARE = [5, 15, 30], TARGET = 37.5, HI = 60;
+const SEED = 20261225, BARE = [5, 15, 30], TARGET = 37.5, HI = 60;
 const beats = (a, b) => a.gain > b.gain && !(a.where === 'above' && b.where === 'above');
 const r3 = x => +x.toFixed(3);
 function rng(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; }; }
@@ -17,19 +19,21 @@ function solveMyelin(o) { // layers left so that the signal is lost at TARGET
   while (hi - lo > .002) { const m = (lo + hi) / 2; if (ok(Math.exp(m))) hi = m; else lo = m; }
   return Math.exp((lo + hi) / 2);
 }
-function one(i) {
-  const p = draw(i);
-  return { i, p, cases: BARE.map(bare => {
+export function one(i, lengths = BARE, variant = {}, full = true) {
+  const p = { ...draw(i), ...variant };
+  return { i, p, cases: lengths.map(bare => {
     const myelin = solveMyelin({ ...p, bare }); if (myelin === null) return { bare, myelin };
     const o = { ...p, bare, myelin }, gain = e => { const b = blockTemp({ ...o, ...e }, 30, HI, .02); return { gain: r3(b.t - TARGET), where: b.where }; };
+    if (!full) return { bare, myelin, base: gain({}), layers: gain({ myelin: 1 }), cover: gain({ bare: 0 }) };
     return { bare, myelin: +myelin.toPrecision(4), base: gain({}), layers: gain({ myelin: 1 }), double: gain({ myelin: Math.min(1, 2 * myelin) }),
       cover: gain({ bare: 0 }), kv1: gain({ kv1: 0 }), sodium: gain({ naNode: p.naNode * 1.25 }) };
   }) };
 }
-if (isMainThread) {
+if (isMainThread && process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const DRAWS = +(process.argv[2] || 300);
   const W = 4, rows = [], t0 = Date.now();
   await Promise.all(Array.from({ length: W }, (_, w) => new Promise((ok, no) => {
-    const k = new Worker(new URL(import.meta.url), { workerData: { w, W, DRAWS } });
+    const k = new Worker(new URL(import.meta.url), { workerData: { entry: import.meta.url, w, W, DRAWS } });
     k.on('message', m => { rows.push(m); if (rows.length % 50 === 0) console.log(rows.length, Math.round((Date.now() - t0) / 1000) + 's'); }); k.on('error', no); k.on('exit', ok);
   })));
   rows.sort((a, b) => a.i - b.i);
@@ -47,4 +51,4 @@ if (isMainThread) {
   });
   writeFileSync('results/study.json', JSON.stringify({ draws: DRAWS, seed: SEED, target: TARGET, summary, rows }) + '\n');
   console.log(JSON.stringify(summary, null, 1));
-} else { const { w, W, DRAWS: n } = workerData; for (let i = w; i < n; i += W) parentPort.postMessage(one(i)); }
+} else if (!isMainThread && workerData?.entry === import.meta.url) { const { w, W, DRAWS: n } = workerData; for (let i = w; i < n; i += W) parentPort.postMessage(one(i)); }

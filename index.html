@@ -12,6 +12,7 @@
 <p>A damaged nerve fibre can carry a signal at one temperature and lose it half a degree higher. Warm this one and see.</p>
 <p class="why">Many people with multiple sclerosis (MS) see or move worse when they get warm, and recover when they cool <a href="#s12">[12]</a>. This page shows one likely reason, one nerve fibre at a time, and measures what each repair would be worth in degrees.</p>
 <small>A simulation of one peripheral nerve fibre. Not medical advice, and not a prediction for any person.</small>
+<nav><a href="#comparison">Compare repairs ↓</a><a href="docs/demo.mp4">Watch walkthrough</a><a href="source.zip" download>Download source</a></nav>
 </header>
 <figure>
 <div class="row"><strong>Voltage along the fibre</strong><small>Slow motion →</small></div>
@@ -41,6 +42,24 @@
 </div>
 <p id="result" aria-live="polite">Simulating the signal…</p>
 </section>
+<section id="comparison">
+<div class="eyebrow">Simulated gains · exploratory study</div>
+<h2>When does the better repair change?</h2>
+<p id="finding" role="status">Loading the repair comparison…</p>
+<div class="comparison-grid">
+<div>
+<strong>Gain in block temperature (°C)</strong>
+<canvas id="curves" aria-label="Median repair gains with shaded middle halves. Choose a length below to inspect the values." role="img"></canvas>
+<div class="x-label">Membrane uncovered at each end (µm)</div>
+</div>
+<div>
+<label for="inspect">Inspect a length</label> <select id="inspect"></select>
+<p id="matched"></p>
+<div id="legend" aria-live="polite"></div>
+</div>
+</div>
+<small>Dots show medians. Bands and ranges span the middle 50% of matched simulations. Select a repair to highlight it. Lines connect tested lengths. An asterisk marks a series with lower bounds at the selected length because the search or the healthy fibre reached its limit.</small>
+</section>
 <section>
 <h2>Damage</h2>
 <div id="examples" class="buttons"></div>
@@ -64,11 +83,21 @@
 <h2>How sure is this?</h2>
 <p>Many of the model’s numbers are uncertain, so we repeated the comparison with 300 different sets of them. <strong>The best repair depends on how far the myelin has pulled back.</strong> If it has barely moved, rebuilding the layers wins. If it has moved a lot, covering the bare ends wins. In between, the answer is uncertain. Blocking Kv1 usually buys less than 1 °C.</p>
 <div id="study"></div>
+<h3>Does the switch survive a change in structure?</h3>
+<p>We compared the same draws at both ends of the plot. A switch means restoring layers won at 5 µm and covering the ends won at 30 µm. Each row changes one assumption or combines the two changes at the sheath edge.</p>
+<div id="structure"></div>
+<p>The switch was less consistent with a thin fibre or sodium on the bare membrane. It remained common when we varied the seal and Kv1 separately. Only two pairs matched with two damaged stretches, too few to judge.</p>
+<small>These hypothetical variants use the first 40 draws. Only pairs close to the starting block temperature at both lengths count. Ties and inconclusive comparisons stay in the denominator. <a href="docs/STUDY.md">Methods</a> · <a href="results/extension.json">Simulation data</a></small>
+<h3>Does potassium blockade agree with experiment?</h3>
+<p>Bostock and colleagues measured a rise in block temperature in most demyelinated rat fibres after potassium channel blockade <a href="#s11">[11]</a>. We checked whether more than half of the simulated fibres also showed a rise larger than the search tolerance of 0.02 °C.</p>
+<p id="experiment"></p>
+<p>This checks direction only. We lack individual experimental temperatures for a magnitude comparison. Removing all Kv1 current in the model differs from applying a drug in rat nerve. <a href="results/blockade.json">Paired shifts and grid check</a></p>
 </section>
 <section><h2>How it works</h2>
 <p>A nerve signal jumps from node to node. At each node, sodium channels open and pour in charge. That charge has to travel through the fibre and set off the next node before the channels shut again.</p>
 <p>Myelin is the insulation in between. Where it is thin or missing, more charge is needed to reach the next node. Warmth makes the channels open and shut faster, so each node delivers a shorter pulse. A healthy fibre has plenty to spare. A damaged one may not, and the signal stops at the damage <a href="#s3">[3]</a><a href="#s4">[4]</a>. Cooling brings it back, because nothing new has been broken.</p>
 <p>The page solves a published model of a mammalian motor nerve fibre <a href="#s1">[1]</a>: 21 nodes, with the voltage inside the fibre and under the myelin tracked separately. One stretch, between nodes 10 and 11, is damaged. We added the Kv1 potassium channels that sit under the myelin beside each node, using rates measured in rat cortex <a href="#s2">[2]</a>. When the edge of the myelin pulls back, those channels are uncovered, as seen in a mouse model of MS <a href="#s7">[7]</a>.</p>
+<p>We modified the published MRG model by retuning the leak reversal potential in each channel-bearing patch so it rests at −80 mV. This balances the resting channel currents even when their densities change.</p>
 <p>To find the block temperature, the page warms the fibre in 2 °C steps until the signal is lost, then keeps halving that last step. A repair’s value is how far it moves that point.</p>
 <p>Heat block in simulated damaged fibres is not a new finding <a href="#s3">[3]</a><a href="#s4">[4]</a><a href="#s5">[5]</a>. What we add is one shared unit for different repairs, degrees of heat margin, and a test of which comparisons survive when the true parameters are unknown.</p>
 </section>
@@ -78,10 +107,10 @@
 <li><strong>The exact temperature in MS.</strong> MS affects the brain, spinal cord and optic nerves. This model is of a nerve in a limb, 10 µm wide. Most optic nerve fibres are far thinner <a href="#s10">[10]</a>.</li>
 <li><strong>Whether a treatment works.</strong> “Block Kv1” closes every one of those channels, which no safe dose does. A drug that blocks potassium channels, fampridine, helped some people with MS walk faster in a trial <a href="#s9">[9]</a>. In damaged rat nerve, blocking potassium channels raised the block temperature of most fibres <a href="#s11">[11]</a>, the same direction as here. This model says nothing about who would benefit, or how much. Drugs of this type also act elsewhere in the nervous system.</li>
 <li><strong>How many Kv1 channels there are.</strong> We found no count for this fibre, so the page uses one borrowed value and the study above varies it 100-fold.</li>
-<li><strong>What pulling back the myelin does by itself.</strong> In this model it both uncovers channels and breaks the tight seal beside the node. The two are not separated.</li>
-<li><strong>What the body changes over time.</strong> Damaged fibres in MS can grow new sodium channels along the bare stretch <a href="#s8">[8]</a>. Here the bare stretch has none.</li>
+<li><strong>What pulling back the myelin does by itself.</strong> In this model it both uncovers channels and breaks the tight seal beside the node. The exploratory comparison above varies the seal and exposed Kv1 independently.</li>
+<li><strong>What the body changes over time.</strong> Damaged fibres in MS can grow new sodium channels along the bare stretch <a href="#s8">[8]</a>. Only the exploratory sodium variant adds them to the bare stretch.</li>
 </ul>
-<p>The drawing is not to scale. Block temperatures move by up to about 0.3 °C if the simulation is run on a finer grid. Signals here travel about 10% slower than in another implementation that uses the original, coarser grid <a href="#s14">[14]</a>; on that grid the two agree within 3.4%.</p>
+<p>The drawing is not to scale. In six damaged fibres the published grid gave block temperatures about 2 to 5 °C higher than the grid used here. Block temperatures move by up to about 0.3 °C if the simulation is run on a finer grid. Signals here travel about 10% slower than in another implementation that uses the original, coarser grid <a href="#s14">[14]</a>; on that grid the two agree within 3.4%.</p>
 </section>
 <section><h2>Sources</h2>
 <ol class="sources">

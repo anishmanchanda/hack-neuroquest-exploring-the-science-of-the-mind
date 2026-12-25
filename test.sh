@@ -1,3 +1,3 @@
 #!/bin/sh
-cd "$(dirname "$0")" || exit 1
-exec node --test test/*.test.js
+cd -P "$(dirname "$0")" || exit 1
+exec node --preserve-symlinks --preserve-symlinks-main --test test/*.test.js

@@ -37,3 +37,22 @@ No verdict changed. The first run's summary is in [`results/study-first-run.json
 | 30 µm | D | 30.0% (uncertain) | 29.4% (uncertain) |
 
 In the corrected run, two sets at 5 µm still started above 37.5 °C (by 0.5 and 2.7 °C). They are included.
+
+## Exploratory follow-up after the main results
+
+These analyses respond to review. The original study, questions and verdicts are unchanged. Run `node bench/extend.mjs` in the project root. It reuses the first 40 parameter draws, retaining their three original cases and running the same matching and repair search at 8, 10, 12, 20 and 25 µm. The smaller sample keeps the additional simulations practical. All new variant values are hypothetical sensitivity probes.
+
+The plot includes draws with an interior baseline within 0.1 °C of 37.5 °C and a value or lower bound for each repair. Gains are relative to the target. At each length, sort the recorded gains, keeping lower bounds at their recorded values. Take zero-based ranks floor(p × n) for p = 0.25, 0.50 and 0.75. This can understate gains. Bands describe variability among matched draws, not confidence intervals. The crossover bracket is the first adjacent pair of tested lengths where the median lead changes from layers to covering. Lines between points are visual guides.
+
+Re-solve the remaining myelin separately at 5 and 30 µm under each change below, leaving unmentioned parameters as drawn. Score a switch only within a draw that matches at both ends, using the same baseline rule and requiring both repairs to give a result at both lengths. A strict win requires exceeding a competitor whose gain is known. If both hit limits, neither wins. This endpoint test cannot locate the crossing for an individual fibre.
+
+- Thin geometry approximates one feature of central fibres. Outer diameter 2 µm, axon 1.3 µm, node 1 µm, internode 200 µm, juxtaparanode 32 µm, 20 layers. The pulse is scaled down to 1 nA. Channel kinetics remain peripheral. This is an extrapolation beyond the speed check.
+- Add fast sodium conductance of 0.03 S/cm² on bare membrane only, one percent of nominal nodal density. Re-covering removes it.
+- Damage two consecutive internodes equally. Each repair acts on both.
+- Independently vary resistance to current escaping under the sheath at each bare-to-covered interface (add 0 or 100 MΩ in series) and the density of Kv1 on bare juxtaparanodal membrane (original or zero). An intact edge has the original geometry. This tests an electrical proxy for the seal. Exposed membrane capacitance remains present even with the extra resistance.
+
+See [raw follow-up cases](../results/extension.json) and [summary code](../src/crossover.js). Draw indices link to parameters in [the original study](../results/study.json). Match failures can select very different subsets, especially with consecutive damage.
+
+### Comparison with experiment
+
+Run `node bench/blockade.mjs` to regenerate [the comparison](../results/blockade.json). Bostock, Sears & Sherratt (1981), doi:10.1113/jphysiol.1981.sp013666, reported a rise in block temperature in most demyelinated rat fibres. We operationalized “most” as more than half, counting a rise only above our 0.02 °C search tolerance. For each original length compare the Kv1-free threshold to the same draw’s actual baseline, excluding unmatched or censored pairs. Repeat for the three exposed checks on both grids. Search tolerance is distinct from discretization error. The direction was already known when we chose this check. Individual measurements and a matched drug protocol are unavailable here, so no experimental effect size or error estimate is claimed.

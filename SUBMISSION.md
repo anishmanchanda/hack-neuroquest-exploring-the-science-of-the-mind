@@ -6,10 +6,13 @@ Half a Degree
 ## Short description
 A damaged nerve fibre can carry a signal at one temperature and lose it half a degree higher. Warm a simulated one, watch the signal die, and see how many degrees each repair would buy back.
 
-## Links
-- Demo: [[DEMO]]
-- Code: [[REPO]]
-- Video: [[VIDEO]]
+## Local links
+
+Run `./run.sh` from the repository first. These materials are packaged for local review.
+
+- Demo: [Local simulation](http://localhost:8000/)
+- Code: [Repository files](./) · [Local source archive](http://localhost:8000/source.zip)
+- Video: [Silent walkthrough](docs/demo.mp4)
 
 ## Project description
 
@@ -19,7 +22,7 @@ A damaged nerve fibre can carry a signal at one temperature and lose it half a d
 
 **Method.** We solved the McIntyre-Richardson-Grill model of a mammalian motor nerve fibre [1] from its published equations, and added the Kv1 potassium channels that sit under the myelin [2]. One stretch is damaged in two ways: thinner myelin, and myelin pulled back from the node, as seen in a mouse model of MS [7]. We find the temperature at which the signal is lost, then apply one repair at a time and measure how far that temperature moves.
 
-We set pass marks before building. On the published grid, signal speeds are within 3.4% of another implementation of the same model. The results use a finer grid, where signals are 10 to 11% slower. A healthy fibre conducted at every degree tested from 20 to 50 °C.
+We retuned each channel-bearing patch’s leak reversal potential to keep it at −80 mV at rest. On the published grid, signal speeds are within 3.4% of another implementation of the same model. The results use a finer grid, where signals are 10 to 11% slower. A healthy fibre conducted at every degree tested from 20 to 50 °C.
 
 For the ranking, we drew 300 sets of uncertain values and fixed the questions before running the study. We later corrected two faults in it after seeing a first run; no verdict changed (docs/STUDY.md).
 
@@ -45,11 +48,13 @@ The best repair depends on how far the myelin has pulled back. Shares are of the
 - **Pulled back a lot:** covering the ends wins. Rebuilding the layers does much less, about as much as adding sodium channels.
 - **Blocking Kv1**, a potassium channel, usually buys less than 1 °C, even with every channel closed. That is small next to the other repairs, but not nothing: warming by 0.8 °C was enough to worsen symptoms in the study above. Covering the ends also hides the Kv1 channels, so part of its lead over blocking them is built in.
 
+**Exploratory follow-up.** The first 40 draws at eight lengths placed the crossover of the median gains between 10 and 12 µm. It was less consistent in a thin geometry, and too few pairs matched to assess consecutive damaged stretches. The direction of the simulated potassium blockade effect agreed with the majority response in rat fibres [11]. Experimental magnitudes remain unverified. See [methods](docs/STUDY.md).
+
 **What it doesn't show.** This is one simulated limb nerve fibre with one damaged stretch. It says nothing about a person or whether a treatment works. The ranges we drew from were our own choices.
 
 ## Project materials
-- The interactive simulation: [[DEMO]]
-- Source code, tests and saved results: [[REPO]]
+- The interactive simulation: [Local simulation](http://localhost:8000/)
+- Source code, tests and saved results: [Repository files](./) · [Local source archive](http://localhost:8000/source.zip)
 - Screenshots: docs/top.jpg, docs/repairs.jpg, docs/study.jpg, docs/mobile.jpg
 
 ## References
@@ -71,7 +76,7 @@ The best repair depends on how far the myelin has pulled back. Shares are of the
 ## AI disclosure
 Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. Claude chose the idea, wrote the nerve model and study, and reviewed and tested the page. The page itself uses no AI. Everything was written for this event, starting on 25 December 2026. See DISCLOSURES.md.
 
-## Video script (about 90 seconds)
+## Optional live presentation script
 1. **0:00** Open the page at 37.0 °C. Say: "This is one damaged nerve fibre at normal body temperature. The signal gets through."
 2. **0:12** Move the temperature to 37.8 °C. Say: "Now it's 0.8 degrees warmer, as in a study of people with MS. The signal dies here." Point at "lost here".
 3. **0:28** Say: "Warm channels shut sooner, so each node gives a shorter push. A healthy fibre has plenty to spare. This one doesn't."

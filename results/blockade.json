@@ -1,0 +1,89 @@
+{
+  "observed": "Block temperature rose in most demyelinated rat fibres.",
+  "criterion": "More than half rise by more than the 0.02 °C search tolerance",
+  "grids": [
+    {
+      "split": 6,
+      "dt": 0.005,
+      "cases": [
+        {
+          "myelin": 0.02,
+          "bare": 10,
+          "baseline": 35.305,
+          "blocked": 35.789,
+          "shift": 0.484
+        },
+        {
+          "myelin": 0.03,
+          "bare": 20,
+          "baseline": 36.039,
+          "blocked": 36.836,
+          "shift": 0.797
+        },
+        {
+          "myelin": 0.1,
+          "bare": 40,
+          "baseline": 35.336,
+          "blocked": 36.273,
+          "shift": 0.938
+        }
+      ],
+      "positive": 3,
+      "total": 3,
+      "agreesWithDirection": true
+    },
+    {
+      "split": 12,
+      "dt": 0.00125,
+      "cases": [
+        {
+          "myelin": 0.02,
+          "bare": 10,
+          "baseline": 35.195,
+          "blocked": 35.711,
+          "shift": 0.516
+        },
+        {
+          "myelin": 0.03,
+          "bare": 20,
+          "baseline": 35.867,
+          "blocked": 36.68,
+          "shift": 0.813
+        },
+        {
+          "myelin": 0.1,
+          "bare": 40,
+          "baseline": 35.07,
+          "blocked": 36.023,
+          "shift": 0.953
+        }
+      ],
+      "positive": 3,
+      "total": 3,
+      "agreesWithDirection": true
+    }
+  ],
+  "byLength": [
+    {
+      "bare": 5,
+      "excluded": 0,
+      "positive": 259,
+      "total": 300,
+      "agreesWithDirection": true
+    },
+    {
+      "bare": 15,
+      "excluded": 10,
+      "positive": 289,
+      "total": 290,
+      "agreesWithDirection": true
+    },
+    {
+      "bare": 30,
+      "excluded": 99,
+      "positive": 200,
+      "total": 201,
+      "agreesWithDirection": true
+    }
+  ]
+}

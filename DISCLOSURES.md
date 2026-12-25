@@ -18,3 +18,5 @@
 **Not tested.** No nerve experiment, clinician, patient or user was involved.
 
 **Licence.** MIT, see `LICENSE`.
+
+**Review follow-up.** OpenAI Codex added the exploratory simulations, figure, directional comparison with published findings, tests and silent walkthrough. The walkthrough uses the project’s drawing code with @napi-rs/canvas and FFmpeg. Local interface checks used happy-dom and @napi-rs/canvas. These tools are unnecessary to run the page or test suite. No new experimental dataset was obtained.

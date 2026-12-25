@@ -6,16 +6,18 @@ Many people with multiple sclerosis see or move worse when they get warm and rec
 
 ![The page, showing a signal lost at the damage](docs/top.jpg)
 
-Demo: [[DEMO]] · Video: [[VIDEO]]
+[Open the local demo](http://localhost:8000/) · [Watch the silent walkthrough](docs/demo.mp4) · [Download the source after starting the server](http://localhost:8000/source.zip)
 
 ## Run it
 
 You need Python 3 to serve the page, and Node 18 or newer for the tests. There is nothing to install.
 
 ```bash
-PORT=8000 sh run.sh   # then open http://127.0.0.1:8000
-sh test.sh
+./test.sh
+./run.sh   # then open http://localhost:8000
 ```
+
+Run from the checkout root. For a different port use `PORT=11144 ./run.sh` and open `http://localhost:11144/`. The links on the page use that same port. The server creates `source.zip` from the project files each time it starts. The demo, [video](docs/demo.mp4) and [repository](./) are local. There is no public deployment. The page, server and tests need no packages or API keys. If Node cannot resolve a restricted parent directory in a sandbox, run the benchmark commands with `node --preserve-symlinks --preserve-symlinks-main` in place of `node`. The test script already supplies these flags.
 
 ## What is new here
 
@@ -52,9 +54,21 @@ At 30 µm, 99 sets could not be matched because the signal was lost at 37.5 °C 
 
 All numbers are in [`results/study.json`](results/study.json). They describe a simulated fibre, not a treatment.
 
+## Follow-up simulations
+
+The plot after the animation uses the first 40 draws at eight lengths. Median gains for restoring layers and covering ends crossed between **10 and 12 µm**. The shaded middle halves overlap. The crossing is a sample result and the set of matched fibres changes with length.
+
+Among draws matched at both 5 and 30 µm, restoring layers won at the short gap and covering won at the long gap in 28/28 original pairs. The same switch occurred in 9/14 pairs with a hypothetical thin geometry, 30/38 with bare sodium channels, 32/33 with extra seal resistance, 32/33 with exposed Kv1 removed and 34/35 with both edge changes. Only 2/40 matched with two damaged stretches. Both switched, too few to conclude that the result generalizes.
+
+**Experimental comparison.** Bostock, Sears & Sherratt (1981) reported a rise in block temperature in most demyelinated rat fibres under potassium blockade. After removing Kv1, the simulated rise exceeded 0.02 °C in 259/300, 289/290 and 200/201 matched cases at 5, 15 and 30 µm. The three benchmark shifts were +0.48, +0.80 and +0.94 °C, or +0.52, +0.81 and +0.95 °C on a finer grid and time step. This agrees on the majority direction only. The source material here lacks measured shifts for a quantitative comparison, and full Kv1 removal differs from drug exposure.
+
+Reproduce from the saved study with `node bench/extend.mjs` and `node bench/blockade.mjs`. See the [protocol](docs/STUDY.md), [individual simulations](results/extension.json) and [blockade check](results/blockade.json). Both analyses were added after seeing the main results.
+
 ## How it works
 
 `src/fibre.js` solves the McIntyre-Richardson-Grill (2002) model of a mammalian motor nerve fibre: 21 nodes, with the voltage inside the fibre and under the myelin tracked separately. We added Kv1 potassium channels beside each node (rates from Hallermann et al. 2012). One stretch between nodes 10 and 11 is damaged in two ways: fewer myelin layers, and myelin pulled back from the node, which uncovers membrane.
+
+**Change to MRG.** We retuned the leak reversal potential separately in every channel-bearing patch so that resting currents balance at −80 mV. This keeps resting voltage fixed even when we change channel densities. It removes any effect those changes would otherwise have on the starting voltage.
 
 To find the block temperature, it warms the fibre in 2 °C steps until the signal is lost, then narrows that step to 0.02 °C. Everything runs in a web worker in your browser.
 
@@ -68,7 +82,7 @@ To find the block temperature, it warms the fibre in 2 °C steps until the signa
 
 ## Checks
 
-We set pass marks before building. `node bench/check.mjs` writes the first four to [`results/checks.json`](results/checks.json) in about a minute, and `node bench/study.mjs` runs the fifth in about 15 minutes on four cores.
+`node bench/check.mjs` writes the results for the first four checks to [`results/checks.json`](results/checks.json) in about a minute, and `node bench/study.mjs` runs the fifth in about 15 minutes on four cores.
 
 | Pass mark | Result |
 |---|---|
@@ -78,7 +92,7 @@ We set pass marks before building. `node bench/check.mjs` writes the first four 
 | Blocking Kv1 raises the block temperature | Pass. By 0.5 to 0.9 °C in three damaged fibres |
 | At least one ranking of repairs holds in 90% of parameter sets | Pass. Restoring the layers beats covering the ends in 95% of sets at 5 µm and 1% at 30 µm |
 
-**Accuracy.** The published grid put block temperatures 2 to 4 °C too high in damaged fibres, so we cut every section into six.  A finer grid and time step still move them by up to about 0.3 °C.
+**Accuracy.** Across six damaged fibres the published grid gave block temperatures about 2 to 5 °C higher than the six-way split used here (2.23 to 4.58 °C).  A finer grid and time step still move them by up to about 0.3 °C.
 
 **What we changed along the way.**
 - Thinning the myelin alone left the Kv1 channels hidden, so blocking them did nothing. We then added the second kind of damage, uncovered membrane.
@@ -89,7 +103,7 @@ We set pass marks before building. `node bench/check.mjs` writes the first four 
 - Anything about a person, or whether a treatment works. It is one fibre with one damaged stretch.
 - The exact temperature in MS. MS affects the brain, spinal cord and optic nerves. This model is of a much thicker nerve fibre in a limb.
 - How many Kv1 channels real fibres have. We found no count, so the study varies it 100-fold.
-- What happens over time. Damaged fibres can grow new sodium channels along bare membrane. Ours do not.
+- What happens over time. Damaged fibres can grow new sodium channels along bare membrane. Only the follow-up variant adds a fixed density there.
 
 The ranges in the study are our own choices, made before it was run. Different ranges would give different percentages.
 

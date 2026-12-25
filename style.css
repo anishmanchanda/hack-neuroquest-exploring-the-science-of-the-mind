@@ -70,3 +70,24 @@ section > ul li, .sources li { margin: .55rem 0 }
 .sources { font-size: .92rem; overflow-wrap: anywhere }
 #study > label { font-weight: 600 }
 #study select { margin: .4rem 0 }
+
+nav { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:16px; font-size:14px; font-weight:600 }
+nav a { text-underline-offset:4px }
+.eyebrow { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--sea); margin-bottom:10px }
+.comparison-grid { display:grid; grid-template-columns:minmax(0,1fr) 285px; gap:32px; margin:24px 0 16px; font-size:14px }
+#curves { height:268px; cursor:crosshair; touch-action:pan-y }
+.x-label { text-align:center; font-size:13px }
+#inspect { padding:5px 12px }
+#matched { margin:8px 0; color:var(--muted) }
+#legend button { display:grid; grid-template-columns:12px 1fr auto; align-items:center; text-align:left; gap:0 8px; width:100%; border:none; border-radius:6px; padding:6px; background:transparent }
+#legend button:hover, #legend [aria-pressed=true] { color:var(--ink); background:#e0ede8 }
+#legend button::before { content:""; height:10px; width:10px; border-radius:50%; background:var(--color) }
+#legend small { grid-column:2/4; font-size:12px; font-weight:400 }
+#structure th, #structure td { width:auto; padding:10px 6px; font-size:14px; text-align:right }
+#structure th:first-child, #structure td:first-child { text-align:left; padding-left:0 }
+#structure td:last-child { font-weight:600; color:var(--sea) }
+@media(max-width:780px) {
+ .comparison-grid { grid-template-columns:minmax(0,1fr); gap:16px }
+ #structure th, #structure td { font-size:13px; padding:8px 3px }
+ #curves { height:240px }
+}
